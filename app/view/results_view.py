@@ -59,7 +59,9 @@ def build_results_view(
             fit_basis = item.get("fit_basis", "traits")
             badges = item.get("badges", [])
             rationale = item.get("rationale", "")
-            offerings = item.get("offerings", [])
+            offerings = item.get("heis")
+            if offerings is None:
+                offerings = item.get("offerings", [])
 
             basis_caption = (
                 "Based on your skills"
@@ -100,9 +102,15 @@ def build_results_view(
                 )
             else:
                 for offering in offerings:
-                    hei = offering.get("hei", {})
-                    hei_name = hei.get("name", "Unknown HEI")
-                    campus = offering.get("campus") or hei.get("municipality", "")
+                    hei = offering.get("hei", offering)
+                    hei_name = hei.get("name") or offering.get("name") or "Unknown HEI"
+                    campus = (
+                        offering.get("campus")
+                        or hei.get("campus")
+                        or hei.get("municipality")
+                        or offering.get("municipality")
+                        or ""
+                    )
                     title_line = f"{hei_name} — {campus}" if campus else hei_name
 
                     hei_type = hei.get("type") or offering.get("type", "N/A")
