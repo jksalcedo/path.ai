@@ -22,6 +22,11 @@ async def build_welcome_view(
             weight=ft.FontWeight.BOLD,
         ),
         ft.Text(
+            "Helping students find a college path that fits them",
+            size=14,
+            color=ft.Colors.GREY_700,
+        ),
+        ft.Text(
             "College Program & HEI Recommender for Camarines Sur",
             size=14,
             color=ft.Colors.GREY_700,
