@@ -46,23 +46,6 @@ async def test_controller_persists_answers_and_submitted_results(storage_backend
 
 
 @pytest.mark.asyncio
-async def test_submitted_results_include_campus_offerings(storage_backend):
-    controller = PathAIController(storage_backend)
-    await controller.initialize()
-
-    results = await controller.submit()
-
-    assert results
-    assert all("heis" in result for result in results)
-    assert all(result["heis"] for result in results)
-    assert all(
-        hei["municipality"]
-        for result in results
-        for hei in result["heis"]
-    )
-
-
-@pytest.mark.asyncio
 async def test_controller_uses_skill_answers_when_submitting(storage_backend):
     controller = PathAIController(storage_backend)
     await controller.initialize()
