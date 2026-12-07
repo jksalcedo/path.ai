@@ -1,10 +1,10 @@
 {
-  "n_rows": 374,
-  "n_classes": 11,
-  "test_size": 94,
-  "accuracy": 0.8829787234042553,
-  "macro_f1": 0.7893135600032152,
-  "top3_hit_rate": 0.9680851063829787,
+  "n_rows": 344,
+  "n_classes": 13,
+  "test_size": 86,
+  "accuracy": 0.6744186046511628,
+  "macro_f1": 0.675247615632231,
+  "top3_hit_rate": 0.8837209302325582,
   "model": "DecisionTreeClassifier(max_depth=6, min_samples_leaf=4, balanced)",
   "ground_truth_source": "CHED PSG-derived rubric weights (colleges.json)"
 }
