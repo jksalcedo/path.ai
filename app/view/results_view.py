@@ -1,8 +1,18 @@
 """Recommendation results view displaying top-3 degree matches and campus offerings."""
 
+from datetime import datetime
+import inspect
 import flet as ft
 
+from app.view.saved_plans_view import _get_fallback_bucket
 from app.view.theme import is_dark, palette
+from app.view.ui_helpers import (
+    close_modal_dialog,
+    format_srs_error,
+    open_modal_dialog,
+    show_feedback_snack,
+    validate_safe_text,
+)
 
 
 def build_results_view(
@@ -10,6 +20,10 @@ def build_results_view(
     results: list[dict],
     on_edit_answers,
     on_home,
+    on_view_summary=None,
+    controller=None,
+    logger=None,
+    on_view_saved=None,
 ) -> ft.Container:
     colors = palette(page)
     dark = is_dark(page)
@@ -28,6 +42,140 @@ def build_results_view(
 
     async def go_home(e):
         await on_home()
+
+    async def go_summary(e):
+        if on_view_summary:
+            await on_view_summary()
+
+    def open_save_shortlist_dialog(e):
+        if not results or controller is None:
+            show_feedback_snack(page, "Complete an intake assessment first before saving.")
+            return
+
+        prefs = controller.answers().get("preferences", {})
+        alias_field = ft.TextField(
+            label="Synthetic Student Alias *",
+            hint_text="e.g., Student C - STEM",
+            autofocus=True,
+        )
+        notes_field = ft.TextField(
+            label="Shortlist Notes (Optional)",
+            hint_text="e.g., Top 3 programs from December session",
+            multiline=True,
+            min_lines=2,
+            max_lines=3,
+        )
+        error_banner = ft.Text("", size=12, color=ft.Colors.RED_400 if dark else ft.Colors.RED_700, visible=False)
+
+        async def handle_save_results(ev):
+            ok_alias, clean_alias, err_alias = validate_safe_text(
+                alias_field.value or "",
+                "Student Alias",
+                required=True,
+                max_length=60,
+            )
+            if not ok_alias:
+                if logger:
+                    logger.warning("Validation blocked save_shortlist: %s", err_alias)
+                error_banner.value = err_alias
+                error_banner.visible = True
+                page.update()
+                return
+
+            ok_notes, clean_notes, err_notes = validate_safe_text(
+                notes_field.value or "",
+                "Shortlist Notes",
+                required=False,
+                max_length=160,
+            )
+            if not ok_notes:
+                if logger:
+                    logger.warning("Security/validation blocked save_shortlist notes: %s", err_notes)
+                error_banner.value = err_notes
+                error_banner.visible = True
+                page.update()
+                return
+
+            try:
+                if hasattr(controller, "save_assessment_with_results"):
+                    res = controller.save_assessment_with_results(
+                        student_alias=clean_alias,
+                        notes=clean_notes,
+                        results=results,
+                    )
+                    if inspect.isawaitable(res):
+                        await res
+                else:
+                    bucket = _get_fallback_bucket(controller)
+                    new_id = bucket["next_id"]
+                    bucket["next_id"] += 1
+                    child_items: list[dict] = []
+                    for item in results:
+                        deg = item.get("degree") or item.get("program", {})
+                        col = item.get("college", {})
+                        raw_heis = item.get("heis")
+                        if raw_heis is None:
+                            raw_heis = item.get("offerings", [])
+                        first_hei = raw_heis[0] if raw_heis else {}
+                        hei_obj = first_hei.get("hei", first_hei)
+                        child_items.append(
+                            {
+                                "id": bucket["next_item_id"],
+                                "assessment_id": new_id,
+                                "degree_name": deg.get("name", "Program"),
+                                "college_name": col.get("name", ""),
+                                "hei_name": hei_obj.get("name") or first_hei.get("name") or "Camarines Sur HEI",
+                                "campus": first_hei.get("campus") or hei_obj.get("municipality") or "",
+                                "match_pct": int(item.get("match_pct", 0)),
+                                "notes": "",
+                            }
+                        )
+                        bucket["next_item_id"] += 1
+
+                    bucket["assessments"].insert(
+                        0,
+                        {
+                            "id": new_id,
+                            "student_alias": clean_alias,
+                            "preferred_municipality": prefs.get("location") or "Any",
+                            "prefers_tuition_free": bool(prefs.get("prefers_tuition_free", False)),
+                            "status": "Completed",
+                            "notes": clean_notes,
+                            "created_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
+                            "items": child_items,
+                        },
+                    )
+
+                close_modal_dialog(page, dialog)
+                show_feedback_snack(
+                    page,
+                    f"Saved '{clean_alias}' with {len(results)} recommended programs.",
+                    action_label="View Saved" if on_view_saved else None,
+                    on_action=(lambda _e: on_view_saved()) if on_view_saved else None,
+                )
+            except Exception as exc:
+                if logger:
+                    logger.exception("Failed saving shortlist: %s", exc)
+                error_banner.value = format_srs_error("ERR-DB-500", "Could not save shortlist right now.")
+                error_banner.visible = True
+                page.update()
+
+        dialog = ft.AlertDialog(
+            modal=True,
+            title=ft.Text("Save Recommendations to Shortlist"),
+            content=ft.Column(
+                tight=True,
+                spacing=10,
+                width=360,
+                controls=[alias_field, notes_field, error_banner],
+            ),
+            actions=[
+                ft.TextButton("Cancel", on_click=lambda ev: close_modal_dialog(page, dialog)),
+                ft.FilledButton("Save Shortlist", icon=ft.Icons.BOOKMARK_ADD_OUTLINED, on_click=handle_save_results),
+            ],
+            actions_alignment=ft.MainAxisAlignment.END,
+        )
+        open_modal_dialog(page, dialog)
 
     def filter_offerings(offerings: list[dict], mode: str) -> list[dict]:
         if mode == "tuition_free":
@@ -142,9 +290,24 @@ def build_results_view(
         )
 
     def render_results():
+        header_row = ft.Row(
+            alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+            vertical_alignment=ft.CrossAxisAlignment.CENTER,
+            controls=[
+                ft.Text("Top Recommended Programs", size=20, weight=ft.FontWeight.BOLD, expand=True),
+                ft.FilledButton(
+                    "Save Shortlist",
+                    icon=ft.Icons.BOOKMARK_ADD_OUTLINED,
+                    on_click=open_save_shortlist_dialog,
+                )
+                if results
+                else ft.Container(),
+            ],
+        )
+
         controls: list[ft.Control] = [
             ft.Container(height=2),
-            ft.Text("Top Recommended Programs", size=20, weight=ft.FontWeight.BOLD),
+            header_row,
             ft.Text(
                 "Ranked by your academic field fit and Camarines Sur school preferences.",
                 size=12,
@@ -186,6 +349,7 @@ def build_results_view(
             )
         else:
             controls.append(build_filter_bar())
+            responsive_cards: list[ft.Control] = []
 
             for idx, item in enumerate(results, start=1):
                 degree = item.get("degree") or item.get("program", {})
@@ -206,7 +370,6 @@ def build_results_view(
                     else "Based on your interests"
                 )
 
-                # --- College Cluster Subtitle Chip ---
                 college_name = college.get("name", "")
                 college_chip = (
                     ft.Chip(
@@ -222,7 +385,6 @@ def build_results_view(
                     else ft.Container()
                 )
 
-                # --- Preference & Fit Badges ---
                 badge_text_color = ft.Colors.GREEN_200 if dark else ft.Colors.GREEN_900
                 badge_chips = [
                     ft.Chip(
@@ -232,7 +394,6 @@ def build_results_view(
                     for badge in badges
                 ]
 
-                # --- Offered At Campus List (Top-2 Preview + Collapsible Drawer) ---
                 offering_section_controls: list[ft.Control] = []
                 if not raw_offerings:
                     offering_section_controls.append(
@@ -335,7 +496,6 @@ def build_results_view(
                     else "Offered at:"
                 )
 
-                # --- Degree Recommendation Card ---
                 card_content = ft.Column(
                     spacing=10,
                     controls=[
@@ -391,8 +551,9 @@ def build_results_view(
                     ],
                 )
 
-                controls.append(
+                responsive_cards.append(
                     ft.Container(
+                        col={"xs": 12, "lg": 6},
                         padding=14,
                         border_radius=12,
                         bgcolor=colors["header_bg"],
@@ -401,19 +562,31 @@ def build_results_view(
                     )
                 )
 
+            controls.append(
+                ft.ResponsiveRow(spacing=12, run_spacing=12, controls=responsive_cards)
+            )
+
         controls.append(ft.Container(height=4))
         scroll_host.controls = controls
         page.update()
+
+    footer_buttons: list[ft.Control] = [
+        ft.OutlinedButton("Edit Answers", icon=ft.Icons.EDIT_OUTLINED, on_click=edit_answers),
+    ]
+    if on_view_summary:
+        footer_buttons.append(
+            ft.TextButton("Fit Summary", icon=ft.Icons.TABLE_CHART_OUTLINED, on_click=go_summary)
+        )
+    footer_buttons.append(
+        ft.FilledButton("Done / Home", icon=ft.Icons.HOME_OUTLINED, on_click=go_home)
+    )
 
     bottom_bar = ft.Container(
         padding=ft.Padding.only(top=10),
         border=ft.Border.only(top=ft.BorderSide(1, colors["card_border"])),
         content=ft.Row(
             alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-            controls=[
-                ft.OutlinedButton("Edit Answers", icon=ft.Icons.EDIT_OUTLINED, on_click=edit_answers),
-                ft.FilledButton("Done / Home", icon=ft.Icons.HOME_OUTLINED, on_click=go_home),
-            ],
+            controls=footer_buttons,
         ),
     )
 

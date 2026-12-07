@@ -24,12 +24,7 @@ class PathAIController:
     ):
         self._storage = repo or SQLiteRepository(get_user_db_path())
         self._dataset = DatasetRepository(data_dir)
-        try:
-            from app.model.json_tree_engine import JsonDecisionTreeEngine
-            self._engine = JsonDecisionTreeEngine(self._dataset)
-        except (FileNotFoundError, KeyError, ImportError):
-            from app.model.matching_engine import RuleBasedEngine
-            self._engine = RuleBasedEngine(self._dataset)
+        self._engine: MatchingEngine = RuleBasedEngine(self._dataset)
         self.auto_purged = False
         self._answers = IntakeAnswers()
         self._undo_stack: List[dict] = []
@@ -69,11 +64,13 @@ class PathAIController:
     def college_catalog(self) -> List[dict]:
         return [{"id": c.id, "name": c.name} for c in self._dataset.colleges()]
 
-    def top_colleges(self, k: int = 3) -> List[dict]:
-        scores = self._engine.cluster_scores(self._answers.traits.values)
-        ranked = sorted(scores.items(), key=lambda x: x[1], reverse=True)[:k]
-        return [{"id": cid, "name": self._dataset.college(cid).name,
-                "fit_pct": round(score * 100)} for cid, score in ranked]
+    def top_colleges(self, k: int = 2) -> List[dict]:
+        ranked = sorted(self._dataset.colleges(),
+                    key=lambda c: RuleBasedEngine._fit(self._answers.traits.values, c.trait_weights),
+                    reverse=True)[:k]
+        return [{"id": c.id, "name": c.name,
+                    "fit_pct": round(RuleBasedEngine._fit(self._answers.traits.values, c.trait_weights) * 100)}
+                for c in ranked]
 
     def skill_catalog(self, college_ids: Optional[List[str]] = None) -> List[dict]:
         ids = college_ids or [c["id"] for c in self.top_colleges()]
@@ -214,9 +211,9 @@ class PathAIController:
             skills=self._answers.skills,
         )
         payloads = [r.payload() for r in recs]
-        await self._persist()
         await self._storage.save_results(payloads)
         await self._notify_listeners()
+        await self._persist()
         return payloads
 
     async def clear_my_data(self) -> None:
