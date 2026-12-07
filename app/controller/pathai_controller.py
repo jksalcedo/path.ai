@@ -7,7 +7,6 @@ from typing import Callable, List, Optional
 
 from app.model.dataset_repository import DatasetRepository
 from app.model.entities import TRAIT_INFO, IntakeAnswers, SkillProfile
-from app.model.matching_engine import RuleBasedEngine, JsonDecisionTreeEngine
 from app.model.storage_repository import (
     ASSESSMENT_TRANSITIONS,
     ASSESSMENT_STATUSES,
