@@ -5,15 +5,16 @@ from app.model.entities import Preferences, SkillProfile, TRAIT_KEYS, TraitProfi
 from app.model.matching_engine import RuleBasedEngine
 
 
-def test_dataset_program_references_resolve():
+def test_dataset_degree_and_offering_references_resolve():
     dataset = DatasetRepository()
     college_ids = {college.id for college in dataset.colleges()}
     hei_ids = {hei.id for hei in dataset.heis()}
 
-    assert dataset.programs()
-    assert all(program.college_id in college_ids for program in dataset.programs())
+    assert dataset.degrees()
+    assert all(degree.college_id in college_ids for degree in dataset.degrees())
     assert all(
-        set(program.hei_ids) <= hei_ids for program in dataset.programs()
+        {offering.hei_id for offering in dataset.offerings_for(degree)} <= hei_ids
+        for degree in dataset.degrees()
     )
 
 
@@ -29,9 +30,9 @@ def test_recommendations_are_ranked_and_limited_to_program_offerings():
     assert [item.rank_score for item in recommendations] == sorted(
         (item.rank_score for item in recommendations), reverse=True
     )
-    assert all(item.heis for item in recommendations)
+    assert all(item.offerings for item in recommendations)
     assert all(
-        item.program.college_id == item.college.id for item in recommendations
+        item.degree.college_id == item.college.id for item in recommendations
     )
 
 
