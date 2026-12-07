@@ -3,7 +3,6 @@ import json
 import pytest
 
 from app.controller.pathai_controller import PathAIController
-from app.model.dataset_repository import DatasetRepository
 
 
 @pytest.mark.asyncio
@@ -12,22 +11,22 @@ from app.model.dataset_repository import DatasetRepository
     [(0, 1), (1, 1), (2, 2), (3, 3), (4, 3)],
 )
 async def test_controller_clamps_and_persists_valid_intake_steps(
-    storage_backend, requested_step, expected_step
+    storage_repository, requested_step, expected_step
 ):
-    controller = PathAIController(storage_backend)
+    controller = PathAIController(storage_repository)
     await controller.initialize()
 
     await controller.set_step(requested_step)
 
     assert controller.answers()["step"] == expected_step
-    restored = PathAIController(storage_backend)
+    restored = PathAIController(storage_repository)
     await restored.initialize()
     assert restored.answers()["step"] == expected_step
 
 
 @pytest.mark.asyncio
-async def test_controller_persists_answers_and_submitted_results(storage_backend):
-    controller = PathAIController(storage_backend)
+async def test_controller_persists_answers_and_submitted_results(storage_repository):
+    controller = PathAIController(storage_repository)
     await controller.initialize()
 
     await controller.set_trait("analytical", 5)
@@ -35,7 +34,7 @@ async def test_controller_persists_answers_and_submitted_results(storage_backend
     await controller.set_preferences(prefers_tuition_free=True)
     results = await controller.submit()
 
-    restored = PathAIController(storage_backend)
+    restored = PathAIController(storage_repository)
     await restored.initialize()
     answers = restored.answers()
 
@@ -46,8 +45,19 @@ async def test_controller_persists_answers_and_submitted_results(storage_backend
 
 
 @pytest.mark.asyncio
-async def test_controller_uses_skill_answers_when_submitting(storage_backend):
-    controller = PathAIController(storage_backend)
+async def test_controller_can_submit_before_any_answers_are_saved(storage_repository):
+    controller = PathAIController(storage_repository)
+    await controller.initialize()
+
+    results = await controller.submit()
+
+    assert results
+    assert await controller.last_results() == json.loads(json.dumps(results))
+
+
+@pytest.mark.asyncio
+async def test_controller_uses_skill_answers_when_submitting(storage_repository):
+    controller = PathAIController(storage_repository)
     await controller.initialize()
     all_college_ids = [college["id"] for college in controller.college_catalog()]
     for skill in controller.skill_catalog(all_college_ids):
@@ -60,9 +70,48 @@ async def test_controller_uses_skill_answers_when_submitting(storage_backend):
 
 
 @pytest.mark.asyncio
-async def test_controller_rejects_unknown_skills(storage_backend):
-    controller = PathAIController(storage_backend)
+async def test_controller_rejects_unknown_skills(storage_repository):
+    controller = PathAIController(storage_repository)
     await controller.initialize()
 
     with pytest.raises(ValueError, match="Unknown skill"):
         await controller.set_skill("not-a-skill", 3)
+
+
+@pytest.mark.asyncio
+async def test_saved_plan_workflow_is_persisted_and_undoable(storage_repository):
+    controller = PathAIController(storage_repository)
+    await controller.initialize()
+    await controller.set_preferences(location="Naga City", prefers_tuition_free=True)
+    assessment_id = await controller.save_assessment_with_results(
+        "Student A",
+        "Shortlist notes",
+        [
+            {
+                "program": {"id": "bsit", "name": "Information Technology"},
+                "college": {"id": "computing", "name": "Computing"},
+                "match_pct": 87,
+                "heis": [
+                    {
+                        "name": "Camarines Sur Polytechnic Colleges",
+                        "campus": "Nabua",
+                    }
+                ],
+            }
+        ],
+    )
+
+    plans = await controller.list_assessments()
+    assert len(plans) == 1
+    assert plans[0]["id"] == assessment_id
+    assert plans[0]["status"] == "Completed"
+    assert plans[0]["preferred_municipality"] == "Naga City"
+    assert plans[0]["prefers_tuition_free"] is True
+    assert plans[0]["items"][0]["degree_name"] == "Information Technology"
+
+    succeeded, _ = await controller.transition_assessment_status(
+        assessment_id, "Reviewed"
+    )
+    assert succeeded
+    assert await controller.undo_last_action()
+    assert (await controller.list_assessments())[0]["status"] == "Completed"
