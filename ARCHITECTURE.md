@@ -50,7 +50,10 @@ Save user answers immediately as they progress through the intake.
 
 Initialize the controller:
 
-controller = PathAIController(storage_backend)
+controller = PathAIController(repo=None)
+
+When `repo` is omitted, the controller creates a SQLite repository at Flet's
+`FLET_APP_STORAGE_DATA` path (or the platform's user-data directory).
 
 ### Retrieve Data
 
@@ -64,6 +67,8 @@ controller = PathAIController(storage_backend)
 | answers() | Retrieve saved answers |
 | last_results() | Retrieve previous recommendations |
 | has_saved() | Check whether saved data exists |
+| summary_metrics | Get workflow, assessment, and recommendation summary metrics |
+| search_assessments(**filters) | Search assessments, including by workflow status |
 
 ### Save or Submit Data
 
@@ -75,9 +80,21 @@ controller = PathAIController(storage_backend)
 | set_skill(key, value) | Save a skill rating (1–5) |
 | set_step(n) | Save current intake step |
 | submit() | Generate and return recommendations |
+| save_recommendation_plan(recommendations, assessment_id=None) | Save recommendation payloads for an assessment |
+| update_assessment_details(assessment_id, details, **updates) | Merge assessment detail fields |
+| transition_assessment_status(assessment_id, new_status) | Advance one workflow state |
+| delete_assessment(assessment_id) | Soft-delete an assessment, allowing undo |
+| delete_recommendation(recommendation_id) | Soft-delete a recommendation, allowing undo |
+| undo_last_action() | Undo the latest status transition or delete |
 | clear_my_data() | Delete all locally stored user data |
 
 All setters persist changes immediately.
+
+Assessments follow the enforced `Draft` → `Completed` → `Reviewed` → `Archived`
+sequence. Illegal transitions raise `[ERR-WF-001]`. Assessment status, details,
+soft deletes, and undo history are persisted in SQLite. `add_listener(callback)`
+and `remove_listener(callback)` let consumers subscribe to controller changes;
+no view changes are required to use the API.
 
 ## 5. Recommendation Results
 
@@ -110,12 +127,12 @@ directory. The database contains two tables:
 
 | Table | Stored Data |
 |---|---|
-| `assessments` | Assessment answers, current step, and activity timestamps |
-| `saved_recommendations` | Recommendation payloads linked to an assessment |
+| `assessments` | Answers, current step, workflow status, details, activity timestamps, and persisted undo history |
+| `saved_recommendations` | Recommendation payloads, soft-delete state, linked to an assessment |
 
 The `saved_recommendations.assessment_id` foreign key cascades deletes. The
 repository enables SQLite foreign-key enforcement on every connection and uses
-parameterized queries. Both tables support create, read, update, delete, and
+parameterized queries. Schema additions are migrated on startup. Both tables support create, read, update, delete, and
 search operations. Assessment search filters by answer text, step, and update
 time; recommendation search filters by assessment, degree/college text, college
 ID, and match-score range. Data is automatically removed after 30 days of
