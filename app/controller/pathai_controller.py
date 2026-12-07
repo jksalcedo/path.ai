@@ -7,7 +7,11 @@ from typing import List, Optional
 
 from app.model.dataset_repository import DatasetRepository
 from app.model.entities import TRAIT_INFO, IntakeAnswers
-from app.model.matching_engine import MatchingEngine, RuleBasedEngine
+from app.model.matching_engine import (
+    JsonDecisionTreeEngine,
+    MatchingEngine,
+    RuleBasedEngine,
+)
 from app.model.storage_repository import (
     ASSESSMENT_STATUSES,
     ASSESSMENT_TRANSITIONS,
@@ -24,7 +28,11 @@ class PathAIController:
     ):
         self._storage = repository or SQLiteStorageRepository(get_user_db_path())
         self._dataset = DatasetRepository(data_dir)
-        self._engine: MatchingEngine = RuleBasedEngine(self._dataset)
+        try:
+            self._engine: MatchingEngine = JsonDecisionTreeEngine(self._dataset)
+        except (OSError, KeyError, TypeError, ValueError):
+            # Missing or malformed model_rules.json must not block the app.
+            self._engine = RuleBasedEngine(self._dataset)
         self.auto_purged = False
         self._answers = IntakeAnswers()
         self._undo_stack: List[dict] = []
@@ -42,13 +50,22 @@ class PathAIController:
     def college_catalog(self) -> List[dict]:
         return [{"id": c.id, "name": c.name} for c in self._dataset.colleges()]
 
-    def top_colleges(self, k: int = 2) -> List[dict]:
-        ranked = sorted(self._dataset.colleges(),
-                    key=lambda c: RuleBasedEngine._fit(self._answers.traits.values, c.trait_weights),
-                    reverse=True)[:k]
-        return [{"id": c.id, "name": c.name,
-                    "fit_pct": round(RuleBasedEngine._fit(self._answers.traits.values, c.trait_weights) * 100)}
-                for c in ranked]
+    def top_colleges(self, k: int = 3) -> List[dict]:
+        scores = self._engine.cluster_scores(self._answers.traits.values)
+        ranked = sorted(scores.items(), key=lambda item: item[1], reverse=True)[:k]
+        result = []
+        for college_id, score in ranked:
+            college = self._dataset.college(college_id)
+            if college is None:
+                continue
+            result.append(
+                {
+                    "id": college.id,
+                    "name": college.name,
+                    "fit_pct": round(score * 100),
+                }
+            )
+        return result
 
     def skill_catalog(self, college_ids: Optional[List[str]] = None) -> List[dict]:
         ids = college_ids or [c["id"] for c in self.top_colleges()]
@@ -162,19 +179,16 @@ class PathAIController:
         self, student_alias: str, notes: str, results: List[dict]
     ) -> str:
         preferences = self._answers.preferences
-        assessment_id = await self._storage.create_assessment(self._answers)
-        await self._storage.update_assessment_details(
-            assessment_id,
-            {
+        assessment_id = await self._storage.create_assessment_with_results(
+            self._answers,
+            results,
+            details={
                 "student_alias": student_alias,
                 "preferred_municipality": preferences.location or "Any",
                 "prefers_tuition_free": preferences.prefers_tuition_free,
                 "notes": notes,
             },
         )
-        await self._storage.transition_assessment_status(assessment_id, "Completed")
-        for result in results:
-            await self._storage.create_saved_recommendation(assessment_id, result)
         self._undo_stack = await self._storage.load_undo_stack()
         return assessment_id
 

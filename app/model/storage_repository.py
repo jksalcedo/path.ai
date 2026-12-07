@@ -7,8 +7,9 @@ import sqlite3
 import sys
 import time
 import uuid
+from contextlib import contextmanager
 from pathlib import Path
-from typing import List, Optional, Protocol, Union
+from typing import Iterator, List, Optional, Union
 
 from app.model.entities import IntakeAnswers, Preferences, StudentProfile
 
@@ -47,11 +48,17 @@ class SQLiteStorageRepository:
         self.database_path.parent.mkdir(parents=True, exist_ok=True)
         self._initialize()
 
-    def _connect(self) -> sqlite3.Connection:
+    @contextmanager
+    def _connect(self) -> Iterator[sqlite3.Connection]:
+        """Open a connection, commit/roll back on exit, and always close it."""
         connection = sqlite3.connect(self.database_path)
         connection.row_factory = sqlite3.Row
         connection.execute("PRAGMA foreign_keys = ON")
-        return connection
+        try:
+            with connection:
+                yield connection
+        finally:
+            connection.close()
 
 
     def _initialize(self) -> None:
@@ -182,6 +189,68 @@ class SQLiteStorageRepository:
                    VALUES (?, ?, ?, ?, ?, ?)""",
                 (assessment_id, json.dumps(data), int(data.get("step", 1)), now, now, now),
             )
+        return assessment_id
+
+    async def create_assessment_with_results(
+        self,
+        answers: Union[IntakeAnswers, dict],
+        results: List[dict],
+        details: Optional[dict] = None,
+        assessment_id: Optional[str] = None,
+    ) -> str:
+        """Create a completed assessment and its recommendations atomically.
+
+        Used by the saved-plan workflow so a failure while writing any
+        recommendation rolls the whole plan back instead of leaving a partial
+        assessment behind.
+        """
+        data = self._answers_dict(answers)
+        assessment_id = assessment_id or str(uuid.uuid4())
+        details = details or {}
+        if not isinstance(details, dict):
+            raise TypeError("Assessment details must be a dict")
+        now = time.time()
+        with self._connect() as connection:
+            connection.execute(
+                """INSERT INTO assessments
+                   (id, answers_json, step, created_at, updated_at, last_active,
+                    status, details_json)
+                   VALUES (?, ?, ?, ?, ?, ?, 'Draft', ?)""",
+                (
+                    assessment_id,
+                    json.dumps(data),
+                    int(data.get("step", 1)),
+                    now,
+                    now,
+                    now,
+                    json.dumps(details),
+                ),
+            )
+            self._push_undo(
+                connection,
+                assessment_id,
+                {
+                    "type": "status_transition",
+                    "assessment_id": assessment_id,
+                    "previous_status": "Draft",
+                    "new_status": "Completed",
+                },
+            )
+            connection.execute(
+                "UPDATE assessments SET status = 'Completed', updated_at = ? WHERE id = ?",
+                (now, assessment_id),
+            )
+            for payload in results:
+                if not isinstance(payload, dict):
+                    raise TypeError("Recommendation payloads must be dicts")
+                columns = self._recommendation_columns(payload)
+                connection.execute(
+                    """INSERT INTO saved_recommendations
+                       (assessment_id, payload_json, degree_id, degree_name, college_id,
+                        college_name, match_pct, created_at, updated_at)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                    (assessment_id, json.dumps(payload), *columns, now, now),
+                )
         return assessment_id
 
     async def get_assessment(self, assessment_id: str) -> Optional[dict]:
@@ -490,10 +559,30 @@ class SQLiteStorageRepository:
         assessment = await self.get_assessment(self.CURRENT_ASSESSMENT_ID)
         return assessment is not None and not assessment["deleted"]
 
-    async def save_answers(self, answers: IntakeAnswers) -> None:
+    async def save_answers(self, answers: Union[IntakeAnswers, dict]) -> None:
         data = self._answers_dict(answers)
-        if not await self.update_assessment(self.CURRENT_ASSESSMENT_ID, data):
-            await self.create_assessment(data, self.CURRENT_ASSESSMENT_ID)
+        now = time.time()
+        with self._connect() as connection:
+            connection.execute(
+                """INSERT INTO assessments
+                   (id, answers_json, step, created_at, updated_at, last_active,
+                    deleted_at)
+                   VALUES (?, ?, ?, ?, ?, ?, NULL)
+                   ON CONFLICT(id) DO UPDATE SET
+                       answers_json = excluded.answers_json,
+                       step = excluded.step,
+                       updated_at = excluded.updated_at,
+                       last_active = excluded.last_active,
+                       deleted_at = NULL""",
+                (
+                    self.CURRENT_ASSESSMENT_ID,
+                    json.dumps(data),
+                    int(data.get("step", 1)),
+                    now,
+                    now,
+                    now,
+                ),
+            )
 
     async def load_answers(self) -> Optional[IntakeAnswers]:
         assessment = await self.get_assessment(self.CURRENT_ASSESSMENT_ID)
@@ -518,13 +607,31 @@ class SQLiteStorageRepository:
         return IntakeAnswers.from_dict(data)
 
     async def save_results(self, payloads: List[dict]) -> None:
+        now = time.time()
         with self._connect() as connection:
+            # Recommendations are owned by the current assessment; make sure
+            # the parent row exists even if save_answers() was never called.
+            connection.execute(
+                """INSERT INTO assessments
+                   (id, answers_json, step, created_at, updated_at, last_active)
+                   VALUES (?, ?, 1, ?, ?, ?)
+                   ON CONFLICT(id) DO UPDATE SET
+                       deleted_at = NULL,
+                       updated_at = excluded.updated_at,
+                       last_active = excluded.last_active""",
+                (
+                    self.CURRENT_ASSESSMENT_ID,
+                    json.dumps(IntakeAnswers().to_dict()),
+                    now,
+                    now,
+                    now,
+                ),
+            )
             connection.execute(
                 """DELETE FROM saved_recommendations
                    WHERE assessment_id = ? AND deleted_at IS NULL""",
                 (self.CURRENT_ASSESSMENT_ID,),
             )
-            now = time.time()
             for payload in payloads:
                 if not isinstance(payload, dict):
                     raise TypeError("Recommendation payloads must be dicts")
