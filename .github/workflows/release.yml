@@ -132,7 +132,13 @@ jobs:
             exit 1
           fi
           set +o pipefail
-          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null
+          yes 2>/dev/null | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null
+      - name: Strip desktop/CLI extras for Android packaging
+        shell: bash
+        run: |
+          if [[ -f requirements.txt ]]; then
+            sed -i -E 's/^([[:space:]]*flet)\[[^]]+\]/\1/' requirements.txt
+          fi
       - name: Build Android APK
         run: >-
           flet build apk
