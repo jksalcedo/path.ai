@@ -2,17 +2,27 @@
 In-process, offline, no HTTP"""
 from __future__ import annotations
 
-from typing import List, Optional
+import inspect
+from typing import Callable, List, Optional
 
 from app.model.dataset_repository import DatasetRepository
 from app.model.entities import TRAIT_INFO, IntakeAnswers, SkillProfile
 from app.model.matching_engine import RuleBasedEngine, JsonDecisionTreeEngine
-from app.model.storage_repository import SQLiteStorageRepository
+from app.model.storage_repository import (
+    ASSESSMENT_TRANSITIONS,
+    ASSESSMENT_STATUSES,
+    SQLiteRepository,
+    get_user_db_path,
+)
 
 
 class PathAIController:
-    def __init__(self, storage: SQLiteStorageRepository, data_dir: Optional[str] = None):
-        self._storage = storage
+    def __init__(
+        self,
+        repo: Optional[SQLiteRepository] = None,
+        data_dir: Optional[str] = None,
+    ):
+        self._storage = repo or SQLiteRepository(get_user_db_path())
         self._dataset = DatasetRepository(data_dir)
         try:
             from app.model.json_tree_engine import JsonDecisionTreeEngine
@@ -22,11 +32,35 @@ class PathAIController:
             self._engine = RuleBasedEngine(self._dataset)
         self.auto_purged = False
         self._answers = IntakeAnswers()
+        self._undo_stack: List[dict] = []
+        self._listeners: List[Callable[[], object]] = []
 
     async def initialize(self) -> None:
         self.auto_purged = await self._storage.purge_if_expired()
         self._answers = await self._storage.load_answers() or IntakeAnswers()
         await self._storage.touch()
+        self._undo_stack = await self._storage.load_undo_stack()
+
+    def add_listener(self, listener: Callable[[], object]) -> Callable[[], None]:
+        if not callable(listener):
+            raise TypeError("Listener must be callable")
+        if listener not in self._listeners:
+            self._listeners.append(listener)
+
+        def unsubscribe() -> None:
+            self.remove_listener(listener)
+
+        return unsubscribe
+
+    def remove_listener(self, listener: Callable[[], object]) -> None:
+        if listener in self._listeners:
+            self._listeners.remove(listener)
+
+    async def _notify_listeners(self) -> None:
+        for listener in tuple(self._listeners):
+            result = listener()
+            if inspect.isawaitable(result):
+                await result
 
     # queries
     def trait_catalog(self) -> List[dict]:
@@ -63,6 +97,85 @@ class PathAIController:
 
     async def last_results(self) -> List[dict]:
         return await self._storage.load_results()
+
+    @property
+    def summary_metrics(self) -> dict:
+        return self._storage.get_summary_metrics()
+
+    async def save_recommendation_plan(
+        self, recommendations: List[dict], assessment_id: Optional[str] = None
+    ) -> List[int]:
+        assessment_id = assessment_id or self._storage.CURRENT_ASSESSMENT_ID
+        if assessment_id == self._storage.CURRENT_ASSESSMENT_ID:
+            await self._persist()
+        recommendation_ids = [
+            await self._storage.create_saved_recommendation(assessment_id, payload)
+            for payload in recommendations
+        ]
+        await self._notify_listeners()
+        return recommendation_ids
+
+    async def search_assessments(self, **filters) -> List[dict]:
+        return await self._storage.search_assessments(**filters)
+
+    async def update_assessment_details(
+        self, assessment_id: str, details: Optional[dict] = None, **updates
+    ) -> bool:
+        merged_details = dict(details or {})
+        merged_details.update(updates)
+        updated = await self._storage.update_assessment_details(
+            assessment_id, merged_details
+        )
+        if updated:
+            await self._notify_listeners()
+        return updated
+
+    async def transition_assessment_status(
+        self, assessment_id: str, new_status: str
+    ) -> str:
+        assessment = await self._storage.get_assessment(assessment_id)
+        if assessment is None or assessment["deleted"]:
+            raise KeyError(f"Assessment not found: {assessment_id}")
+        current_status = assessment["status"]
+        allowed_status = ASSESSMENT_TRANSITIONS.get(current_status)
+        if new_status not in ASSESSMENT_STATUSES or new_status != allowed_status:
+            raise ValueError(
+                "[ERR-WF-001] Invalid transition "
+                f"from {current_status} to {new_status}; "
+                f"expected {allowed_status or 'no further status'}."
+            )
+        previous_status = await self._storage.transition_assessment_status(
+            assessment_id, new_status
+        )
+        if previous_status is None:
+            raise KeyError(f"Assessment not found: {assessment_id}")
+        self._undo_stack = await self._storage.load_undo_stack()
+        await self._notify_listeners()
+        return new_status
+
+    async def delete_assessment(self, assessment_id: str) -> bool:
+        deleted = await self._storage.soft_delete_assessment(assessment_id)
+        if deleted:
+            self._undo_stack = await self._storage.load_undo_stack()
+            await self._notify_listeners()
+        return deleted
+
+    async def delete_recommendation(self, recommendation_id: int) -> bool:
+        deleted = await self._storage.soft_delete_saved_recommendation(
+            recommendation_id
+        )
+        if deleted:
+            self._undo_stack = await self._storage.load_undo_stack()
+            await self._notify_listeners()
+        return deleted
+
+    async def undo_last_action(self) -> bool:
+        action = await self._storage.undo_last_action()
+        self._undo_stack = await self._storage.load_undo_stack()
+        if action is None:
+            return False
+        await self._notify_listeners()
+        return True
 
     # commands (each persists immediately)
     async def set_trait(self, key: str, value: int) -> None:
@@ -103,11 +216,15 @@ class PathAIController:
         payloads = [r.payload() for r in recs]
         await self._persist()
         await self._storage.save_results(payloads)
+        await self._notify_listeners()
         return payloads
 
     async def clear_my_data(self) -> None:
         await self._storage.clear()
         self._answers = IntakeAnswers()
+        self._undo_stack = []
+        await self._notify_listeners()
 
     async def _persist(self) -> None:
         await self._storage.save_answers(self._answers)
+        await self._notify_listeners()

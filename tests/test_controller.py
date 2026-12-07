@@ -73,3 +73,48 @@ async def test_controller_rejects_unknown_skills(storage_repository):
 
     with pytest.raises(ValueError, match="Unknown skill"):
         await controller.set_skill("not-a-skill", 3)
+
+
+@pytest.mark.asyncio
+async def test_assessment_workflow_and_undo_persist(storage_repository):
+    controller = PathAIController(storage_repository)
+    await controller.initialize()
+    await controller.set_step(2)
+    assessment_id = storage_repository.CURRENT_ASSESSMENT_ID
+
+    await controller.transition_assessment_status(assessment_id, "Completed")
+    with pytest.raises(ValueError, match=r"\[ERR-WF-001\] Invalid transition"):
+        await controller.transition_assessment_status(assessment_id, "Archived")
+    await controller.transition_assessment_status(assessment_id, "Reviewed")
+    await controller.transition_assessment_status(assessment_id, "Archived")
+
+    restored = PathAIController(storage_repository)
+    await restored.initialize()
+    assert restored._undo_stack
+    assert await restored.undo_last_action()
+    assessment = await storage_repository.get_assessment(assessment_id)
+    assert assessment["status"] == "Reviewed"
+    assert await restored.undo_last_action()
+    assert (await storage_repository.get_assessment(assessment_id))["status"] == "Completed"
+    assert await restored.undo_last_action()
+    assessment = await storage_repository.get_assessment(assessment_id)
+    assert assessment["status"] == "Draft"
+
+    recommendation_id = (
+        await restored.save_recommendation_plan(
+            [{"degree": {"id": "bsit", "name": "Information Technology"},
+              "college": {"id": "computing", "name": "Computing"},
+              "match_pct": 87}]
+        )
+    )[0]
+    assert await restored.delete_recommendation(recommendation_id)
+    assert await storage_repository.search_saved_recommendations() == []
+    assert await restored.delete_assessment(assessment_id)
+    assert await restored.search_assessments() == []
+
+    restarted = PathAIController(storage_repository)
+    await restarted.initialize()
+    assert await restarted.undo_last_action()
+    assert await restarted.search_assessments()
+    assert await restarted.undo_last_action()
+    assert await storage_repository.search_saved_recommendations()
