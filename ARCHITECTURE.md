@@ -19,14 +19,14 @@ flowchart TD
     V[Flet UI / View] --> C[PathAIController]
     C --> R[Repositories]
     C --> M[MatchingEngine]
-    V -.-> S[StorageBackend Adapter]
+    C --> S[SQLiteStorageRepository]
 
 *Frontend responsibilities:*
 - Build screens, navigation, and UI components.
 - Collect and validate user inputs.
 - Call controller methods to save answers and retrieve data.
 - Display recommendations and associated institutions and campuses.
-- Implement the StorageBackend adapter for device storage.
+- Persist user data through the SQLite repository in Flet's app storage directory.
 
 *Important:* Do not directly import or access Model components. All application data must go through the controller.
 
@@ -105,22 +105,21 @@ Each result contains:
 
 ## 6. Local Storage
 
-User data is stored locally using the StorageBackend interface.
+User data is stored in `pathai.sqlite3` under Flet's `FLET_APP_STORAGE_DATA`
+directory. The database contains two tables:
 
-| Key | Stored Data |
+| Table | Stored Data |
 |---|---|
-| pathai.answers | Intake answers |
-| pathai.results | Latest recommendation results |
-| pathai.last_active | Last activity timestamp |
+| `assessments` | Assessment answers, current step, and activity timestamps |
+| `saved_recommendations` | Recommendation payloads linked to an assessment |
 
-The frontend must provide the storage adapter implementing:
-
-get(key)
-set(key, value)
-remove(key)
-keys()
-
-*Data retention:* Automatically remove saved data after 30 days of inactivity or when the user selects Clear My Data.
+The `saved_recommendations.assessment_id` foreign key cascades deletes. The
+repository enables SQLite foreign-key enforcement on every connection and uses
+parameterized queries. Both tables support create, read, update, delete, and
+search operations. Assessment search filters by answer text, step, and update
+time; recommendation search filters by assessment, degree/college text, college
+ID, and match-score range. Data is automatically removed after 30 days of
+inactivity or when the user selects Clear My Data.
 
 ## 7. Development Constraints
 
