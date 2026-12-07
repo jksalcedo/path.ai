@@ -1,7 +1,7 @@
 import pytest
 
 from app.model.entities import SkillProfile, TRAIT_KEYS, TraitProfile
-from app.view.ui_helpers import validate_safe_text
+from app.utils.validators import validate_safe_text
 
 
 @pytest.mark.parametrize("raw_value", ["", " ", "   "])

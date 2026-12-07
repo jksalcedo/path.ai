@@ -1,8 +1,16 @@
+from __future__ import annotations
+
 """Accessibility, input sanitization, dialog, and SRS-traceable feedback helpers (View layer)."""
 
 import inspect
 import re
-import flet as ft
+try:
+    import flet as ft
+except ModuleNotFoundError:  # pragma: no cover - headless CI test collection
+    ft = None  # type: ignore[assignment]
+
+from app.utils.validators import format_srs_error, validate_safe_text
+"""Accessibility, input sanitization, dialog, and SRS-traceable feedback helpers (View layer)."""
 
 _DISALLOWED_PATTERN = re.compile(r"(--|;|<|>|\x00)")
 
