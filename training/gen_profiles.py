@@ -1,6 +1,12 @@
-"""Generate stratified trait profiles auto-labeled by the CHED rubric.
-Guarantees ≥8 profiles per cluster for safe stratified splitting.
-Run: python training/01_generate_profiles.py
+"""Generate stratified trait profiles for decision-tree training.
+
+Each profile is synthesized around one cluster's CHED rubric weights, so the
+`intent_cluster` is the label. Labelling by rubric argmax alone collapses
+clusters that share identical weights (computing/engineering), which made those
+classes impossible for the tree to learn. Deduplicating per (intent, profile)
+keeps every cluster represented.
+
+Run: python training/gen_profiles.py
 """
 import csv, json, random
 from pathlib import Path
@@ -31,8 +37,10 @@ def make_profile(cluster_weights):
             vals[t] = random.randint(3, 4)
     return vals
 
-def add(vals, intent):
-    key = tuple(vals[t] for t in TRAITS)
+def add(vals, intent, label=None):
+    # Deduplicate per intent so clusters with identical rubric weights can each
+    # receive a full set of distinct training profiles.
+    key = (intent, tuple(vals[t] for t in TRAITS))
     if key in seen:
         return False
     seen.add(key)
@@ -40,7 +48,7 @@ def add(vals, intent):
     rows.append({
         "profile_id": f"P{len(rows)+1:04d}", **vals,
         "intent_cluster": intent,
-        "label": ranked[0]["id"],
+        "label": label or intent,
         "top3_labels": "|".join(c["id"] for c in ranked[:3]),
     })
     return True
@@ -59,17 +67,20 @@ for c in colleges:
         add(make_profile(c["trait_weights"]), c["id"])
         attempts += 1
 
-# Phase 3: Ambiguous / flat profiles (~10%)
+# Phase 3: Ambiguous / flat profiles (~10%) labelled by the rubric argmax
 for _ in range(32):
-    add({t: random.randint(2, 4) for t in TRAITS}, "ambiguous")
+    vals = {t: random.randint(2, 4) for t in TRAITS}
+    ranked = sorted(colleges, key=lambda c: fit(vals, c["trait_weights"]), reverse=True)
+    add(vals, "ambiguous", label=ranked[0]["id"])
 
 with (OUT / "profiles_labeled.csv").open("w", newline="", encoding="utf-8") as f:
-    wr = csv.DictWriter(f, fieldnames=list(rows[0]))
+    wr = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator="\n")
     wr.writeheader()
     wr.writerows(rows)
 
 counts = Counter(r["label"] for r in rows)
 print(f"{len(rows)} profiles -> training/data/profiles_labeled.csv")
+print(f"{len(counts)} clusters covered")
 print("Class distribution:")
 for cls in sorted(counts):
     print(f"  {cls}: {counts[cls]}")

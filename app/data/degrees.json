@@ -11,7 +11,11 @@
         "organizational": 2,
         "creative": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_algorithm": 3,
+        "sk_code": 3,
+        "sk_records": 1
+      }
     },
     {
       "id": "BSIT",
@@ -23,7 +27,12 @@
         "organizational": 2,
         "creative": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_infra": 3,
+        "sk_code": 2,
+        "sk_records": 2,
+        "sk_visual": 1
+      }
     },
     {
       "id": "BSIS",
@@ -35,7 +44,11 @@
         "organizational": 2,
         "creative": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_records": 3,
+        "sk_infra": 2,
+        "sk_algorithm": 1
+      }
     },
     {
       "id": "BLIS",
@@ -47,7 +60,10 @@
         "organizational": 2,
         "creative": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_records": 3,
+        "sk_visual": 1
+      }
     },
     {
       "id": "BSCT",
@@ -59,7 +75,10 @@
         "organizational": 2,
         "creative": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_infra": 3,
+        "sk_code": 1
+      }
     },
     {
       "id": "BSEMC",
@@ -71,7 +90,10 @@
         "organizational": 2,
         "creative": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_visual": 3,
+        "sk_code": 2
+      }
     },
     {
       "id": "BSDIA",
@@ -83,7 +105,10 @@
         "organizational": 2,
         "creative": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_visual": 3,
+        "sk_code": 1
+      }
     },
     {
       "id": "BSCE",
@@ -94,7 +119,11 @@
         "technical": 3,
         "organizational": 2
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_structures": 3,
+        "sk_survey": 2,
+        "sk_machines": 1
+      }
     },
     {
       "id": "BSEE",
@@ -105,7 +134,10 @@
         "technical": 3,
         "organizational": 2
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_circuits": 3,
+        "sk_machines": 2
+      }
     },
     {
       "id": "BSECE",
@@ -116,7 +148,10 @@
         "technical": 3,
         "organizational": 2
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_circuits": 3,
+        "sk_machines": 1
+      }
     },
     {
       "id": "BSME",
@@ -127,7 +162,11 @@
         "technical": 3,
         "organizational": 2
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_machines": 3,
+        "sk_structures": 1,
+        "sk_circuits": 1
+      }
     },
     {
       "id": "BSCPE",
@@ -138,7 +177,10 @@
         "technical": 3,
         "organizational": 2
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_circuits": 3,
+        "sk_machines": 1
+      }
     },
     {
       "id": "BSGE",
@@ -149,7 +191,10 @@
         "technical": 3,
         "organizational": 2
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_survey": 3,
+        "sk_structures": 1
+      }
     },
     {
       "id": "BSSE",
@@ -160,7 +205,11 @@
         "technical": 3,
         "organizational": 2
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_structures": 2,
+        "sk_machines": 2,
+        "sk_survey": 1
+      }
     },
     {
       "id": "BSABE",
@@ -171,7 +220,11 @@
         "technical": 3,
         "organizational": 2
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_machines": 3,
+        "sk_structures": 2,
+        "sk_survey": 1
+      }
     },
     {
       "id": "BSARCH",
@@ -182,7 +235,10 @@
         "technical": 3,
         "organizational": 2
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_spatial": 3,
+        "sk_structures": 2
+      }
     },
     {
       "id": "BSID",
@@ -193,7 +249,10 @@
         "technical": 3,
         "organizational": 2
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_spatial": 3,
+        "sk_structures": 1
+      }
     },
     {
       "id": "BET",
@@ -204,7 +263,11 @@
         "organizational": 2,
         "analytical": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_hands_on": 3,
+        "sk_techdraw": 2,
+        "sk_vehicle": 1
+      }
     },
     {
       "id": "BAUTOTECH",
@@ -215,7 +278,10 @@
         "organizational": 2,
         "analytical": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_vehicle": 3,
+        "sk_hands_on": 3
+      }
     },
     {
       "id": "BSINDTECH",
@@ -226,7 +292,10 @@
         "organizational": 2,
         "analytical": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_hands_on": 3,
+        "sk_techdraw": 2
+      }
     },
     {
       "id": "BDT",
@@ -237,7 +306,10 @@
         "organizational": 2,
         "analytical": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_techdraw": 3,
+        "sk_hands_on": 1
+      }
     },
     {
       "id": "BSMARIT",
@@ -248,7 +320,10 @@
         "organizational": 3,
         "analytical": 2
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_navigation": 3,
+        "sk_marineengines": 1
+      }
     },
     {
       "id": "BSMARE",
@@ -259,7 +334,10 @@
         "organizational": 3,
         "analytical": 2
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_marineengines": 3,
+        "sk_navigation": 1
+      }
     },
     {
       "id": "BSNAME",
@@ -270,7 +348,11 @@
         "organizational": 3,
         "analytical": 2
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_marineengines": 3,
+        "sk_techdraw": 2,
+        "sk_navigation": 1
+      }
     },
     {
       "id": "BSN",
@@ -282,7 +364,11 @@
         "organizational": 2,
         "analytical": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_patientcare": 3,
+        "sk_meds": 2,
+        "sk_rehab": 1
+      }
     },
     {
       "id": "BSMID",
@@ -294,7 +380,11 @@
         "organizational": 2,
         "analytical": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_patientcare": 3,
+        "sk_meds": 1,
+        "sk_nutrition": 1
+      }
     },
     {
       "id": "BSMEDTECH",
@@ -306,7 +396,11 @@
         "organizational": 2,
         "analytical": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_lab": 3,
+        "sk_imaging": 1,
+        "sk_patientcare": 1
+      }
     },
     {
       "id": "BSPT",
@@ -318,7 +412,10 @@
         "organizational": 2,
         "analytical": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_rehab": 3,
+        "sk_patientcare": 3
+      }
     },
     {
       "id": "BSRT",
@@ -330,7 +427,11 @@
         "organizational": 2,
         "analytical": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_imaging": 3,
+        "sk_patientcare": 2,
+        "sk_lab": 1
+      }
     },
     {
       "id": "BSPHARM",
@@ -342,7 +443,10 @@
         "organizational": 2,
         "analytical": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_meds": 3,
+        "sk_lab": 2
+      }
     },
     {
       "id": "BSND",
@@ -354,7 +458,11 @@
         "organizational": 2,
         "analytical": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_nutrition": 3,
+        "sk_lab": 2,
+        "sk_patientcare": 2
+      }
     },
     {
       "id": "BSAGRI",
@@ -365,7 +473,10 @@
         "analytical": 2,
         "entrepreneurial": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_crop": 3,
+        "sk_landuse": 2
+      }
     },
     {
       "id": "BAGRITECH",
@@ -376,7 +487,10 @@
         "analytical": 2,
         "entrepreneurial": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_crop": 3,
+        "sk_landuse": 1
+      }
     },
     {
       "id": "BSAF",
@@ -387,7 +501,11 @@
         "analytical": 2,
         "entrepreneurial": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_landuse": 3,
+        "sk_crop": 2,
+        "sk_aqua": 1
+      }
     },
     {
       "id": "BSFISH",
@@ -398,7 +516,10 @@
         "analytical": 2,
         "entrepreneurial": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_aqua": 3,
+        "sk_landuse": 1
+      }
     },
     {
       "id": "BSFOR",
@@ -409,7 +530,11 @@
         "analytical": 2,
         "entrepreneurial": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_landuse": 3,
+        "sk_fieldwork": 2,
+        "sk_policyplan": 1
+      }
     },
     {
       "id": "BSFT",
@@ -420,7 +545,10 @@
         "analytical": 2,
         "entrepreneurial": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_foodprocess": 3,
+        "sk_labscience": 3
+      }
     },
     {
       "id": "BSACCT",
@@ -431,7 +559,10 @@
         "organizational": 3,
         "analytical": 2
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_ledger": 3,
+        "sk_audit": 2
+      }
     },
     {
       "id": "BSAIS",
@@ -442,7 +573,11 @@
         "organizational": 3,
         "analytical": 2
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_officeops": 3,
+        "sk_ledger": 2,
+        "sk_audit": 1
+      }
     },
     {
       "id": "BSMA",
@@ -453,7 +588,11 @@
         "organizational": 3,
         "analytical": 2
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_ledger": 3,
+        "sk_audit": 2,
+        "sk_econdata": 1
+      }
     },
     {
       "id": "BSIA",
@@ -464,7 +603,10 @@
         "organizational": 3,
         "analytical": 2
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_audit": 3,
+        "sk_ledger": 2
+      }
     },
     {
       "id": "BSBA",
@@ -475,7 +617,11 @@
         "organizational": 3,
         "analytical": 2
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_venture": 3,
+        "sk_econdata": 2,
+        "sk_officeops": 1
+      }
     },
     {
       "id": "BSENTREP",
@@ -486,7 +632,10 @@
         "organizational": 3,
         "analytical": 2
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_venture": 3,
+        "sk_econdata": 1
+      }
     },
     {
       "id": "BSAB",
@@ -497,7 +646,10 @@
         "organizational": 3,
         "analytical": 2
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_venture": 3,
+        "sk_econdata": 2
+      }
     },
     {
       "id": "BSCA",
@@ -508,7 +660,11 @@
         "organizational": 3,
         "analytical": 2
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_audit": 3,
+        "sk_records": 2,
+        "sk_officeops": 2
+      }
     },
     {
       "id": "BSHM",
@@ -520,7 +676,11 @@
         "organizational": 2,
         "creative": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_guestservice": 3,
+        "sk_foodservice": 3,
+        "sk_travelops": 1
+      }
     },
     {
       "id": "BSTM",
@@ -532,7 +692,11 @@
         "organizational": 2,
         "creative": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_travelops": 3,
+        "sk_guestservice": 3,
+        "sk_foodservice": 1
+      }
     },
     {
       "id": "BSOA",
@@ -543,7 +707,10 @@
         "organizational": 3,
         "analytical": 2
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_officeops": 3,
+        "sk_ledger": 1
+      }
     },
     {
       "id": "BSECON",
@@ -554,7 +721,10 @@
         "organizational": 3,
         "analytical": 2
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_econdata": 3,
+        "sk_audit": 1
+      }
     },
     {
       "id": "BEED",
@@ -565,7 +735,11 @@
         "creative": 2,
         "organizational": 2
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_teaching": 3,
+        "sk_youngchild": 3,
+        "sk_inclusive": 1
+      }
     },
     {
       "id": "BSED",
@@ -576,7 +750,10 @@
         "creative": 2,
         "organizational": 2
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_teaching": 3,
+        "sk_techvoc": 1
+      }
     },
     {
       "id": "BPED",
@@ -587,7 +764,10 @@
         "creative": 2,
         "organizational": 2
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_coaching": 3,
+        "sk_teaching": 2
+      }
     },
     {
       "id": "BSESS",
@@ -598,7 +778,10 @@
         "creative": 2,
         "organizational": 2
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_coaching": 3,
+        "sk_teaching": 1
+      }
     },
     {
       "id": "BCAED",
@@ -609,7 +792,11 @@
         "creative": 2,
         "organizational": 2
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_artsed": 3,
+        "sk_teaching": 2,
+        "sk_coaching": 1
+      }
     },
     {
       "id": "BSNED",
@@ -620,7 +807,11 @@
         "creative": 2,
         "organizational": 2
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_inclusive": 3,
+        "sk_teaching": 2,
+        "sk_youngchild": 1
+      }
     },
     {
       "id": "BECED",
@@ -631,7 +822,11 @@
         "creative": 2,
         "organizational": 2
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_youngchild": 3,
+        "sk_teaching": 2,
+        "sk_inclusive": 1
+      }
     },
     {
       "id": "BTVTED",
@@ -642,7 +837,10 @@
         "creative": 2,
         "organizational": 2
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_techvoc": 3,
+        "sk_teaching": 1
+      }
     },
     {
       "id": "BTLED",
@@ -653,7 +851,10 @@
         "creative": 2,
         "organizational": 2
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_techvoc": 2,
+        "sk_teaching": 3
+      }
     },
     {
       "id": "BSBIO",
@@ -664,7 +865,10 @@
         "people": 2,
         "analytical": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_labscience": 3,
+        "sk_fieldwork": 2
+      }
     },
     {
       "id": "BSMATH",
@@ -675,7 +879,9 @@
         "people": 2,
         "analytical": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_modeling": 3
+      }
     },
     {
       "id": "BSAM",
@@ -686,7 +892,10 @@
         "people": 2,
         "analytical": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_modeling": 3,
+        "sk_labscience": 1
+      }
     },
     {
       "id": "BSGEOL",
@@ -697,7 +906,11 @@
         "people": 2,
         "analytical": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_fieldwork": 3,
+        "sk_labscience": 2,
+        "sk_modeling": 1
+      }
     },
     {
       "id": "BSES",
@@ -708,7 +921,11 @@
         "people": 2,
         "analytical": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_fieldwork": 3,
+        "sk_labscience": 2,
+        "sk_policyplan": 2
+      }
     },
     {
       "id": "BSEP",
@@ -719,7 +936,11 @@
         "people": 2,
         "analytical": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_policyplan": 3,
+        "sk_modeling": 2,
+        "sk_fieldwork": 1
+      }
     },
     {
       "id": "BSENVM",
@@ -730,7 +951,10 @@
         "people": 2,
         "analytical": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_policyplan": 3,
+        "sk_fieldwork": 2
+      }
     },
     {
       "id": "BSMARBIO",
@@ -741,7 +965,10 @@
         "people": 2,
         "analytical": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_fieldwork": 3,
+        "sk_labscience": 3
+      }
     },
     {
       "id": "ABECON",
@@ -752,7 +979,11 @@
         "people": 2,
         "analytical": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_reasoning": 2,
+        "sk_writing": 2,
+        "sk_communitymedia": 1
+      }
     },
     {
       "id": "ABCOMM",
@@ -763,7 +994,11 @@
         "people": 2,
         "analytical": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_media": 3,
+        "sk_writing": 2,
+        "sk_communitymedia": 2
+      }
     },
     {
       "id": "ABELS",
@@ -774,7 +1009,10 @@
         "people": 2,
         "analytical": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_language": 3,
+        "sk_writing": 2
+      }
     },
     {
       "id": "ABFIL",
@@ -785,7 +1023,10 @@
         "people": 2,
         "analytical": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_language": 3,
+        "sk_writing": 2
+      }
     },
     {
       "id": "ABPOLSCI",
@@ -796,7 +1037,11 @@
         "organizational": 2,
         "analytical": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_governance": 3,
+        "sk_research": 2,
+        "sk_communityorg": 1
+      }
     },
     {
       "id": "BPA",
@@ -807,7 +1052,11 @@
         "organizational": 2,
         "analytical": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_governance": 3,
+        "sk_casecare": 1,
+        "sk_research": 1
+      }
     },
     {
       "id": "BHS",
@@ -818,7 +1067,11 @@
         "organizational": 2,
         "analytical": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_casecare": 3,
+        "sk_counseling": 3,
+        "sk_communityorg": 1
+      }
     },
     {
       "id": "BSSW",
@@ -829,7 +1082,11 @@
         "organizational": 2,
         "analytical": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_casecare": 3,
+        "sk_counseling": 2,
+        "sk_communityorg": 2
+      }
     },
     {
       "id": "BSPSYCH",
@@ -840,7 +1097,10 @@
         "organizational": 2,
         "analytical": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_counseling": 3,
+        "sk_research": 3
+      }
     },
     {
       "id": "ABPSYCH",
@@ -851,7 +1111,10 @@
         "organizational": 2,
         "analytical": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_counseling": 3,
+        "sk_research": 3
+      }
     },
     {
       "id": "ABBROADCAST",
@@ -862,7 +1125,11 @@
         "people": 2,
         "analytical": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_media": 3,
+        "sk_performance": 1,
+        "sk_writing": 1
+      }
     },
     {
       "id": "ABJOURNALISM",
@@ -873,7 +1140,10 @@
         "people": 2,
         "analytical": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_writing": 3,
+        "sk_media": 2
+      }
     },
     {
       "id": "ABLIT",
@@ -884,7 +1154,10 @@
         "people": 2,
         "analytical": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_language": 3,
+        "sk_writing": 3
+      }
     },
     {
       "id": "ABPHIL",
@@ -895,7 +1168,10 @@
         "people": 2,
         "analytical": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_reasoning": 3,
+        "sk_language": 1
+      }
     },
     {
       "id": "ABRE",
@@ -906,7 +1182,11 @@
         "people": 2,
         "analytical": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_reasoning": 2,
+        "sk_communitymedia": 2,
+        "sk_writing": 1
+      }
     },
     {
       "id": "BSDEVCOM",
@@ -917,7 +1197,11 @@
         "people": 2,
         "analytical": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_communitymedia": 3,
+        "sk_writing": 2,
+        "sk_media": 1
+      }
     },
     {
       "id": "BIS",
@@ -928,7 +1212,11 @@
         "people": 2,
         "analytical": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_writing": 2,
+        "sk_reasoning": 2,
+        "sk_language": 2
+      }
     },
     {
       "id": "BM",
@@ -939,7 +1227,10 @@
         "people": 2,
         "analytical": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_performance": 3,
+        "sk_language": 1
+      }
     },
     {
       "id": "BSCD",
@@ -950,7 +1241,11 @@
         "organizational": 2,
         "analytical": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_communityorg": 3,
+        "sk_casecare": 2,
+        "sk_governance": 1
+      }
     },
     {
       "id": "BSCRIM",
@@ -962,7 +1257,10 @@
         "technical": 2,
         "analytical": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_lawenforce": 3,
+        "sk_forensic": 2
+      }
     },
     {
       "id": "BSFS",
@@ -974,7 +1272,10 @@
         "technical": 2,
         "analytical": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_forensic": 3,
+        "sk_lawenforce": 1
+      }
     },
     {
       "id": "BSISM",
@@ -986,7 +1287,10 @@
         "technical": 2,
         "analytical": 1
       },
-      "skill_weights": {}
+      "skill_weights": {
+        "sk_securityops": 3,
+        "sk_lawenforce": 2
+      }
     }
   ]
 }
