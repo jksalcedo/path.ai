@@ -25,8 +25,8 @@ async def main(page: ft.Page):
         page.window_width = 430
         page.window_height = 820
 
-    # Single controller instance backed by device persistent storage
-    controller = PathAIController(FletStorageAdapter(page))
+    # Single controller instance backed by the device-local SQLite database
+    controller = PathAIController(FletStorageAdapter())
     await controller.initialize()
 
     active_screen = {"name": "welcome", "results": []}
