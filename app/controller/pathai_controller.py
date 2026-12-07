@@ -2,15 +2,16 @@
 In-process, offline, no HTTP"""
 from __future__ import annotations
 
-import inspect
-from typing import Callable, List, Optional
+from datetime import datetime
+from typing import List, Optional
 
 from app.model.dataset_repository import DatasetRepository
-from app.model.entities import TRAIT_INFO, IntakeAnswers, SkillProfile
+from app.model.entities import TRAIT_INFO, IntakeAnswers
+from app.model.matching_engine import MatchingEngine, RuleBasedEngine
 from app.model.storage_repository import (
-    ASSESSMENT_TRANSITIONS,
     ASSESSMENT_STATUSES,
-    SQLiteRepository,
+    ASSESSMENT_TRANSITIONS,
+    SQLiteStorageRepository,
     get_user_db_path,
 )
 
@@ -18,43 +19,21 @@ from app.model.storage_repository import (
 class PathAIController:
     def __init__(
         self,
-        repo: Optional[SQLiteRepository] = None,
+        repository: Optional[SQLiteStorageRepository] = None,
         data_dir: Optional[str] = None,
     ):
-        self._storage = repo or SQLiteRepository(get_user_db_path())
+        self._storage = repository or SQLiteStorageRepository(get_user_db_path())
         self._dataset = DatasetRepository(data_dir)
         self._engine: MatchingEngine = RuleBasedEngine(self._dataset)
         self.auto_purged = False
         self._answers = IntakeAnswers()
         self._undo_stack: List[dict] = []
-        self._listeners: List[Callable[[], object]] = []
 
     async def initialize(self) -> None:
         self.auto_purged = await self._storage.purge_if_expired()
         self._answers = await self._storage.load_answers() or IntakeAnswers()
         await self._storage.touch()
         self._undo_stack = await self._storage.load_undo_stack()
-
-    def add_listener(self, listener: Callable[[], object]) -> Callable[[], None]:
-        if not callable(listener):
-            raise TypeError("Listener must be callable")
-        if listener not in self._listeners:
-            self._listeners.append(listener)
-
-        def unsubscribe() -> None:
-            self.remove_listener(listener)
-
-        return unsubscribe
-
-    def remove_listener(self, listener: Callable[[], object]) -> None:
-        if listener in self._listeners:
-            self._listeners.remove(listener)
-
-    async def _notify_listeners(self) -> None:
-        for listener in tuple(self._listeners):
-            result = listener()
-            if inspect.isawaitable(result):
-                await result
 
     # queries
     def trait_catalog(self) -> List[dict]:
@@ -98,80 +77,142 @@ class PathAIController:
     def summary_metrics(self) -> dict:
         return self._storage.get_summary_metrics()
 
-    async def save_recommendation_plan(
-        self, recommendations: List[dict], assessment_id: Optional[str] = None
-    ) -> List[int]:
-        assessment_id = assessment_id or self._storage.CURRENT_ASSESSMENT_ID
-        if assessment_id == self._storage.CURRENT_ASSESSMENT_ID:
-            await self._persist()
-        recommendation_ids = [
-            await self._storage.create_saved_recommendation(assessment_id, payload)
-            for payload in recommendations
-        ]
-        await self._notify_listeners()
-        return recommendation_ids
-
-    async def search_assessments(self, **filters) -> List[dict]:
-        return await self._storage.search_assessments(**filters)
-
-    async def update_assessment_details(
-        self, assessment_id: str, details: Optional[dict] = None, **updates
-    ) -> bool:
-        merged_details = dict(details or {})
-        merged_details.update(updates)
-        updated = await self._storage.update_assessment_details(
-            assessment_id, merged_details
+    async def list_assessments(
+        self, query: Optional[str] = None, status: Optional[str] = None
+    ) -> List[dict]:
+        assessments = await self._storage.search_assessments(
+            query=query,
+            status=status,
         )
-        if updated:
-            await self._notify_listeners()
-        return updated
+        records = []
+        for assessment in assessments:
+            if assessment["id"] == self._storage.CURRENT_ASSESSMENT_ID:
+                continue
+            details = assessment["details"]
+            recommendations = await self._storage.search_saved_recommendations(
+                assessment_id=assessment["id"]
+            )
+            items = []
+            for recommendation in recommendations:
+                payload = recommendation["payload"]
+                program = payload.get("degree") or payload.get("program") or {}
+                college = payload.get("college") or {}
+                heis = payload.get("heis") or payload.get("offerings") or []
+                first_hei = heis[0] if heis else {}
+                hei = first_hei.get("hei", first_hei)
+                items.append(
+                    {
+                        "id": recommendation["id"],
+                        "assessment_id": recommendation["assessment_id"],
+                        "degree_name": recommendation["degree_name"] or program.get("name", "Program"),
+                        "college_name": recommendation["college_name"] or college.get("name", ""),
+                        "hei_name": hei.get("name", "Camarines Sur HEI"),
+                        "campus": first_hei.get("campus") or hei.get("municipality", ""),
+                        "match_pct": (
+                            recommendation["match_pct"]
+                            if recommendation["match_pct"] is not None
+                            else payload.get("match_pct", 0)
+                        ),
+                    }
+                )
+            records.append(
+                {
+                    "id": assessment["id"],
+                    "student_alias": details.get("student_alias", "Unnamed Plan"),
+                    "preferred_municipality": details.get("preferred_municipality", "Any"),
+                    "prefers_tuition_free": details.get("prefers_tuition_free", False),
+                    "status": assessment["status"],
+                    "notes": details.get("notes", ""),
+                    "created_at": datetime.fromtimestamp(assessment["created_at"]).strftime(
+                        "%Y-%m-%d %H:%M"
+                    ),
+                    "items": items,
+                }
+            )
+        return records
+
+    async def create_assessment(
+        self,
+        student_alias: str,
+        preferred_municipality: str,
+        prefers_tuition_free: bool,
+        notes: str,
+    ) -> str:
+        assessment_id = await self._storage.create_assessment(IntakeAnswers())
+        await self._storage.update_assessment_details(
+            assessment_id,
+            {
+                "student_alias": student_alias,
+                "preferred_municipality": preferred_municipality or "Any",
+                "prefers_tuition_free": bool(prefers_tuition_free),
+                "notes": notes,
+            },
+        )
+        return assessment_id
+
+    async def update_assessment(
+        self, assessment_id: str, student_alias: str, notes: str
+    ) -> bool:
+        return await self._storage.update_assessment_details(
+            assessment_id,
+            {"student_alias": student_alias, "notes": notes},
+        )
+
+    async def save_assessment_with_results(
+        self, student_alias: str, notes: str, results: List[dict]
+    ) -> str:
+        preferences = self._answers.preferences
+        assessment_id = await self._storage.create_assessment(self._answers)
+        await self._storage.update_assessment_details(
+            assessment_id,
+            {
+                "student_alias": student_alias,
+                "preferred_municipality": preferences.location or "Any",
+                "prefers_tuition_free": preferences.prefers_tuition_free,
+                "notes": notes,
+            },
+        )
+        await self._storage.transition_assessment_status(assessment_id, "Completed")
+        for result in results:
+            await self._storage.create_saved_recommendation(assessment_id, result)
+        self._undo_stack = await self._storage.load_undo_stack()
+        return assessment_id
 
     async def transition_assessment_status(
-        self, assessment_id: str, new_status: str
-    ) -> str:
+        self, assessment_id: str, target_status: str
+    ) -> tuple[bool, str]:
         assessment = await self._storage.get_assessment(assessment_id)
         if assessment is None or assessment["deleted"]:
-            raise KeyError(f"Assessment not found: {assessment_id}")
+            return False, f"Assessment not found: {assessment_id}"
         current_status = assessment["status"]
         allowed_status = ASSESSMENT_TRANSITIONS.get(current_status)
-        if new_status not in ASSESSMENT_STATUSES or new_status != allowed_status:
-            raise ValueError(
+        if target_status not in ASSESSMENT_STATUSES or target_status != allowed_status:
+            return (
+                False,
                 "[ERR-WF-001] Invalid transition "
-                f"from {current_status} to {new_status}; "
-                f"expected {allowed_status or 'no further status'}."
+                f"from {current_status} to {target_status}; "
+                f"expected {allowed_status or 'no further status'}.",
             )
-        previous_status = await self._storage.transition_assessment_status(
-            assessment_id, new_status
-        )
-        if previous_status is None:
-            raise KeyError(f"Assessment not found: {assessment_id}")
+        await self._storage.transition_assessment_status(assessment_id, target_status)
         self._undo_stack = await self._storage.load_undo_stack()
-        await self._notify_listeners()
-        return new_status
+        return True, f"Updated status from {current_status} to {target_status}."
 
     async def delete_assessment(self, assessment_id: str) -> bool:
         deleted = await self._storage.soft_delete_assessment(assessment_id)
         if deleted:
             self._undo_stack = await self._storage.load_undo_stack()
-            await self._notify_listeners()
         return deleted
 
-    async def delete_recommendation(self, recommendation_id: int) -> bool:
-        deleted = await self._storage.soft_delete_saved_recommendation(
-            recommendation_id
-        )
+    async def delete_shortlist_item(self, recommendation_id: int) -> bool:
+        deleted = await self._storage.soft_delete_saved_recommendation(recommendation_id)
         if deleted:
             self._undo_stack = await self._storage.load_undo_stack()
-            await self._notify_listeners()
         return deleted
 
     async def undo_last_action(self) -> bool:
         action = await self._storage.undo_last_action()
         self._undo_stack = await self._storage.load_undo_stack()
-        if action is None:
-            return False
-        await self._notify_listeners()
-        return True
+        return action is not None
 
     # commands (each persists immediately)
     async def set_trait(self, key: str, value: int) -> None:
@@ -210,9 +251,8 @@ class PathAIController:
             skills=self._answers.skills,
         )
         payloads = [r.payload() for r in recs]
-        await self._storage.save_results(payloads)
-        await self._notify_listeners()
         await self._persist()
+        await self._storage.save_results(payloads)
         return payloads
 
     async def clear_my_data(self) -> None:
