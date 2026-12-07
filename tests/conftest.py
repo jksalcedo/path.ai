@@ -1,8 +1,23 @@
 import pytest
 
-from app.model.storage_repository import SQLiteStorageRepository
+
+class InMemoryStorageBackend:
+    def __init__(self):
+        self.data = {}
+
+    async def get(self, key):
+        return self.data.get(key)
+
+    async def set(self, key, value):
+        self.data[key] = value
+
+    async def remove(self, key):
+        self.data.pop(key, None)
+
+    async def keys(self, prefix):
+        return [key for key in self.data if key.startswith(prefix)]
 
 
 @pytest.fixture
-def storage_repository(tmp_path):
-    return SQLiteStorageRepository(tmp_path / "pathai.sqlite3")
+def storage_backend():
+    return InMemoryStorageBackend()

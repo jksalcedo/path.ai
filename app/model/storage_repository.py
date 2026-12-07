@@ -1,4 +1,5 @@
-"""SQLite persistence for assessments and their saved recommendations."""
+"""On-device user data. The View team supplies the StorageBackend adapter;
+this layer never imports Flet. All values are JSON strings under 'pathai.'."""
 from __future__ import annotations
 
 import json
@@ -6,9 +7,7 @@ import os
 import sqlite3
 import sys
 import time
-import uuid
-from pathlib import Path
-from typing import List, Optional, Union
+from typing import List, Optional, Protocol
 
 from app.model.entities import IntakeAnswers, Preferences, StudentProfile
 
@@ -47,11 +46,9 @@ class SQLiteStorageRepository:
         self.database_path.parent.mkdir(parents=True, exist_ok=True)
         self._initialize()
 
-    def _connect(self) -> sqlite3.Connection:
-        connection = sqlite3.connect(self.database_path)
-        connection.row_factory = sqlite3.Row
-        connection.execute("PRAGMA foreign_keys = ON")
-        return connection
+class LocalStorageRepository:
+    PREFIX = "pathai."
+    TTL_SECONDS = 30 * 24 * 60 * 60  # 30-day inactivity purge
 
     def _initialize(self) -> None:
         with self._connect() as connection:
@@ -482,35 +479,43 @@ class SQLiteStorageRepository:
         return False
 
     async def clear(self) -> None:
-        with self._connect() as connection:
-            connection.execute("DELETE FROM assessments")
+        for key in await self._b.keys(self.PREFIX):
+            await self._b.remove(key)
 
     async def has_saved(self) -> bool:
         assessment = await self.get_assessment(self.CURRENT_ASSESSMENT_ID)
         return assessment is not None and not assessment["deleted"]
 
     async def save_answers(self, answers: IntakeAnswers) -> None:
-        data = self._answers_dict(answers)
-        if not await self.update_assessment(self.CURRENT_ASSESSMENT_ID, data):
-            await self.create_assessment(data, self.CURRENT_ASSESSMENT_ID)
+        await self._b.set(self.PREFIX + "answers", json.dumps(answers.to_dict()))
+        await self.touch()
 
     async def load_answers(self) -> Optional[IntakeAnswers]:
         assessment = await self.get_assessment(self.CURRENT_ASSESSMENT_ID)
         if assessment is None or assessment["deleted"]:
             return None
-        data = assessment["answers"]
+        if not isinstance(data, dict):
+            await self._b.remove(self.PREFIX + "answers")
+            return None
+
         preference_data = data.get("preferences", {})
         if isinstance(preference_data, dict):
-            data["preferences"] = {
-                key: value for key, value in preference_data.items()
+            preference_data = {
+                key: value
+                for key, value in preference_data.items()
                 if key in Preferences.__dataclass_fields__
             }
+
         profile_data = data.get("profile", {})
         if isinstance(profile_data, dict):
-            data["profile"] = {
-                key: value for key, value in profile_data.items()
+            profile_data = {
+                key: value
+                for key, value in profile_data.items()
                 if key in StudentProfile.__dataclass_fields__
             }
+
+        data["preferences"] = preference_data
+        data["profile"] = profile_data
         return IntakeAnswers.from_dict(data)
 
     async def save_results(self, payloads: List[dict]) -> None:
