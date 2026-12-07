@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import pytest
 
 from app.model.dataset_repository import DatasetRepository
@@ -36,19 +38,31 @@ def test_recommendations_are_ranked_and_limited_to_program_offerings():
     )
 
 
-def test_recommendations_use_answered_skills_when_available():
+def test_recommendations_use_answered_skills_when_available(monkeypatch):
     dataset = DatasetRepository()
     engine = RuleBasedEngine(dataset)
-    skills = SkillProfile(
-        {skill.id: 5 for skill in dataset.skills()}
+    cluster_scores = engine.cluster_scores(TraitProfile().values)
+    top_college_ids = set(
+        sorted(cluster_scores, key=cluster_scores.get, reverse=True)[:3]
     )
+    degree = next(
+        degree
+        for degree in dataset.degrees()
+        if degree.college_id in top_college_ids and dataset.offerings_for(degree)
+    )
+    skill = next(
+        skill for skill in dataset.skills() if skill.college_id == degree.college_id
+    )
+    weighted_degree = replace(degree, skill_weights={skill.id: 3})
+    monkeypatch.setattr(dataset, "degrees", lambda: [weighted_degree])
+    skills = SkillProfile({skill.id: 5})
 
     recommendations = engine.recommend(
         TraitProfile(), Preferences(), skills=skills, top_n=5
     )
 
-    assert recommendations
-    assert all(item.fit_basis == "skills" for item in recommendations)
+    assert len(recommendations) == 1
+    assert recommendations[0].fit_basis == "skills"
 
 
 @pytest.mark.parametrize(

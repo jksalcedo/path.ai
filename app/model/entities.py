@@ -10,7 +10,6 @@ Relational data model:
   College ──> Skill
 """
 from __future__ import annotations
-
 from dataclasses import asdict, dataclass, field
 from typing import Dict, List, Optional, Tuple
 
@@ -48,7 +47,6 @@ class HEI:
     scholarships: bool
     tuition_note: str
 
-
 @dataclass(frozen=True)
 class College:
     """Academic cluster (Layer 2 scoring target). 13 total."""
@@ -64,7 +62,6 @@ class Skill:
     college_id: str
     label: str
     hint: str
-
 
 @dataclass(frozen=True)
 class Degree:
@@ -87,6 +84,12 @@ class Offering:
     degree_id: str
     campus: Optional[str] = None       # None → falls back to HEI municipality
 
+@dataclass(frozen=True)
+class Offering:
+    """Junction table: Maps an HEI to a Degree, with optional campus info."""
+    hei_id: str
+    degree_id: str
+    campus: Optional[str] = None
 
 # ---------------------------------------------------------------------------
 # Student input entities
@@ -100,19 +103,15 @@ class TraitProfile:
     )
 
     def set(self, key: str, value: int) -> None:
-        if key not in TRAIT_KEYS:
-            raise ValueError(f"Unknown trait: {key}")
+        if key not in TRAIT_KEYS: raise ValueError(f"Unknown trait: {key}")
         self.values[key] = max(1, min(5, int(value)))
-
 
 @dataclass
 class SkillProfile:
     """Layer 3. Sparse dict — only answered skills are stored."""
     values: Dict[str, int] = field(default_factory=dict)
-
     def set(self, key: str, value: int) -> None:
         self.values[key] = max(1, min(5, int(value)))
-
 
 @dataclass
 class Preferences:
@@ -122,14 +121,11 @@ class Preferences:
     willing_to_relocate: bool = False
     scholarship_need: bool = False
 
-
 @dataclass
 class StudentProfile:
-    """Layer 1, optional context. NEVER passed to the matching engine."""
     strand: Optional[str] = None
     grade_band: Optional[str] = None
     gender: Optional[str] = None
-
 
 @dataclass
 class IntakeAnswers:
@@ -140,8 +136,7 @@ class IntakeAnswers:
     skills: SkillProfile = field(default_factory=SkillProfile)
     step: int = 1                      # 1 | 2 | 3
 
-    def to_dict(self) -> dict:
-        return asdict(self)
+    def to_dict(self) -> dict: return asdict(self)
 
     @classmethod
     def from_dict(cls, d: dict) -> IntakeAnswers:
@@ -156,10 +151,8 @@ class IntakeAnswers:
                 if k in StudentProfile.__dataclass_fields__}
 
         return cls(
-            preferences=Preferences(**prefs),
-            profile=StudentProfile(**prof),
-            traits=traits,
-            skills=SkillProfile(dict(d.get("skills", {}).get("values", {}))),
+            preferences=Preferences(**prefs), profile=StudentProfile(**prof),
+            traits=traits, skills=SkillProfile(dict(d.get("skills", {}).get("values", {}))),
             step=d.get("step", 1),
         )
 
