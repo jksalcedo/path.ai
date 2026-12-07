@@ -94,6 +94,22 @@ python -m pytest
 
 GitHub Actions runs pytest for every pull request.
 
+## Releasing
+
+The Release workflow runs the test suite, builds an Android APK and a self-contained Windows desktop ZIP, and attaches both packages to a GitHub Release.
+
+1. Update `APP_VERSION` in `app/view/app_info.py` to the release version (`X.Y.Z`).
+2. Push a matching version tag, for example:
+
+   ```bash
+   git tag v1.0.0
+   git push origin v1.0.0
+   ```
+
+You can also run the workflow manually from **Actions → Release → Run workflow** and enter an `X.Y.Z` version; this builds downloadable workflow artifacts without publishing a GitHub Release.
+
+The Android package is intended for testing or sideloading. Configure a production signing keystore before publishing the APK to an app store.
+
 ---
 
 *Path.AI - Helping students find a college path that fits them.*
