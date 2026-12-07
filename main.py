@@ -19,7 +19,20 @@ from app.view.ui_helpers import show_feedback_snack
 from app.view.welcome_view import build_welcome_view
 
 DESKTOP_BREAKPOINT = 768
+from app.model.storage_repository import SQLiteStorageRepository
 
+
+def resolve_db_path() -> Path:
+    """Place pathai.db inside FLET_APP_STORAGE_DATA or the OS user data directory (R5)."""
+    storage_dir = os.getenv("FLET_APP_STORAGE_DATA")
+    if storage_dir:
+        base = Path(storage_dir)
+    elif os.name == "nt" and os.getenv("APPDATA"):
+        base = Path(os.environ["APPDATA"]) / "PathAI"
+    else:
+        base = Path.home() / ".local" / "share" / "pathai"
+    base.mkdir(parents=True, exist_ok=True)
+    return base / "pathai.db"
 
 def configure_file_logging() -> logging.Logger:
     """Configure file logging inside the user/app data directory (never beside source code)."""
@@ -60,7 +73,7 @@ async def main(page: ft.Page):
         page.window_width = 430
         page.window_height = 820
 
-    controller = PathAIController()
+    controller = PathAIController(SQLiteStorageRepository(resolve_db_path()))
     await controller.initialize()
 
     active_screen = {"name": "welcome", "index": 0, "results": []}

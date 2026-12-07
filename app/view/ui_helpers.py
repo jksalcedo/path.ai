@@ -119,3 +119,33 @@ def wrap_accessible(control: ft.Control, label: str, *, is_button: bool = True) 
         button=is_button,
         content=control,
     )
+
+def build_shared_metrics_strip(page: ft.Page, controller) -> ft.Container:
+    """Live status strip displaying derived ViewModel metrics across views (ST1, ST5)."""
+    from app.view.theme import palette
+
+    colors = palette(page)
+    metrics = getattr(controller, "summary_metrics", None)
+    if not metrics:
+        return ft.Container()
+
+    sc = metrics["status_counts"]
+    summary_line = (
+        f"Saved Plans: {metrics['total_plans']} "
+        f"(Draft {sc['Draft']} • Completed {sc['Completed']} • "
+        f"Reviewed {sc['Reviewed']} • Archived {sc['Archived']}) • "
+        f"Shortlisted: {metrics['total_shortlisted']}"
+    )
+    return ft.Container(
+        padding=ft.Padding.symmetric(horizontal=12, vertical=8),
+        border_radius=8,
+        bgcolor=colors["info_bg"],
+        border=ft.Border.all(1, colors["info_border"]),
+        content=ft.Row(
+            spacing=8,
+            controls=[
+                ft.Icon(ft.Icons.SYNC_ALT, size=16, color=colors["accent_text"]),
+                ft.Text(summary_line, size=11, color=colors["accent_text"], expand=True),
+            ],
+        ),
+    )
