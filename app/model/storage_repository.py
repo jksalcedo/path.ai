@@ -8,7 +8,7 @@ import sys
 import time
 import uuid
 from pathlib import Path
-from typing import List, Optional, Union
+from typing import List, Optional, Protocol, Union
 
 from app.model.entities import IntakeAnswers, Preferences, StudentProfile
 
@@ -52,6 +52,7 @@ class SQLiteStorageRepository:
         connection.row_factory = sqlite3.Row
         connection.execute("PRAGMA foreign_keys = ON")
         return connection
+
 
     def _initialize(self) -> None:
         with self._connect() as connection:
@@ -651,3 +652,99 @@ class SQLiteStorageRepository:
 
 
 SQLiteRepository = SQLiteStorageRepository
+
+
+class StorageBackend(Protocol):
+    async def get(self, key: str) -> Optional[str]: ...
+    async def set(self, key: str, value: str) -> None: ...
+    async def remove(self, key: str) -> None: ...
+    async def keys(self, prefix: str) -> List[str]: ...
+
+
+class LocalStorageRepository:
+    """Compatibility adapter for existing key/value storage backends."""
+
+    PREFIX = "pathai."
+    TTL_SECONDS = 30 * 24 * 60 * 60
+
+    def __init__(self, backend: StorageBackend):
+        self._backend = backend
+
+    async def touch(self) -> None:
+        await self._backend.set(
+            self.PREFIX + "last_active", str(int(time.time()))
+        )
+
+    async def purge_if_expired(self) -> bool:
+        raw = await self._backend.get(self.PREFIX + "last_active")
+        if raw:
+            try:
+                expired = int(time.time()) - int(raw) > self.TTL_SECONDS
+            except (TypeError, ValueError):
+                await self._backend.remove(self.PREFIX + "last_active")
+                return False
+            if expired:
+                await self.clear()
+                return True
+        return False
+
+    async def clear(self) -> None:
+        for key in await self._backend.keys(self.PREFIX):
+            await self._backend.remove(key)
+
+    async def has_saved(self) -> bool:
+        return await self._backend.get(self.PREFIX + "answers") is not None
+
+    async def save_answers(self, answers: IntakeAnswers) -> None:
+        await self._backend.set(
+            self.PREFIX + "answers", json.dumps(answers.to_dict())
+        )
+        await self.touch()
+
+    async def load_answers(self) -> Optional[IntakeAnswers]:
+        key = self.PREFIX + "answers"
+        raw = await self._backend.get(key)
+        if not raw:
+            return None
+        try:
+            data = json.loads(raw)
+        except (json.JSONDecodeError, TypeError):
+            await self._backend.remove(key)
+            return None
+        if not isinstance(data, dict):
+            await self._backend.remove(key)
+            return None
+
+        preferences = data.get("preferences", {})
+        if isinstance(preferences, dict):
+            data["preferences"] = {
+                name: value
+                for name, value in preferences.items()
+                if name in Preferences.__dataclass_fields__
+            }
+        profile = data.get("profile", {})
+        if isinstance(profile, dict):
+            data["profile"] = {
+                name: value
+                for name, value in profile.items()
+                if name in StudentProfile.__dataclass_fields__
+            }
+        return IntakeAnswers.from_dict(data)
+
+    async def save_results(self, payloads: List[dict]) -> None:
+        await self._backend.set(
+            self.PREFIX + "results", json.dumps(payloads)
+        )
+        await self.touch()
+
+    async def load_results(self) -> List[dict]:
+        key = self.PREFIX + "results"
+        raw = await self._backend.get(key)
+        if not raw:
+            return []
+        try:
+            payload = json.loads(raw)
+        except (json.JSONDecodeError, TypeError):
+            await self._backend.remove(key)
+            return []
+        return payload if isinstance(payload, list) else []
