@@ -10,7 +10,6 @@ import flet as ft
 from app.controller.pathai_controller import PathAIController
 from app.view.about_view import build_about_view
 from app.view.app_info import APP_NAME, APP_TAGLINE, APP_VERSION
-from app.view.flet_storage_adapter import FletStorageAdapter
 from app.view.intake_view import build_intake_view
 from app.view.results_view import build_results_view
 from app.view.saved_plans_view import build_saved_plans_view
@@ -61,7 +60,7 @@ async def main(page: ft.Page):
         page.window_width = 430
         page.window_height = 820
 
-    controller = PathAIController(FletStorageAdapter(page))
+    controller = PathAIController()
     await controller.initialize()
 
     active_screen = {"name": "welcome", "index": 0, "results": []}
