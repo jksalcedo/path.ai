@@ -55,7 +55,7 @@ print(f"Top-3 hit:    {top3_hit:.3f}  ← primary metric (proposal §Week 7)")
 # --- Confusion matrix ---
 cm = confusion_matrix(yte, pred, labels=classes)
 with (OUT / "confusion_matrix.csv").open("w", newline="", encoding="utf-8") as f:
-    wr = csv.writer(f)
+    wr = csv.writer(f, lineterminator="\n")
     wr.writerow([""] + classes)
     for lbl, row in zip(classes, cm):
         wr.writerow([lbl] + list(row))
