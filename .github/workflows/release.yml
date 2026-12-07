@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Release version (for example, 1.0.0)
+        description: Release version (for example, 1.0.0 or 1.0.0-beta.1)
         required: true
         type: string
 
@@ -18,34 +18,73 @@ jobs:
   prepare:
     runs-on: ubuntu-latest
     outputs:
-      version: ${{ steps.version.outputs.value }}
+      version: ${{ steps.version.outputs.version }}
+      build_version: ${{ steps.version.outputs.build_version }}
+      tag_name: ${{ steps.version.outputs.tag_name }}
+      tag_exists: ${{ steps.version.outputs.tag_exists }}
+      checkout_ref: ${{ steps.version.outputs.checkout_ref }}
+      is_prerelease: ${{ steps.version.outputs.is_prerelease }}
     steps:
-      - name: Validate release version
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Resolve release version and tag
         id: version
         env:
           REF_TYPE: ${{ github.ref_type }}
           REF_NAME: ${{ github.ref_name }}
+          TARGET_SHA: ${{ github.sha }}
           INPUT_VERSION: ${{ inputs.version }}
         shell: bash
         run: |
           if [[ "$REF_TYPE" == "tag" ]]; then
             version="${REF_NAME#v}"
           else
-            version="$INPUT_VERSION"
+            version="${INPUT_VERSION#v}"
           fi
 
-          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "Version must use the format X.Y.Z (received: '$version')." >&2
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "Version must use the format X.Y.Z or X.Y.Z-prerelease (received: '$version')." >&2
             exit 1
           fi
 
-          echo "value=$version" >> "$GITHUB_OUTPUT"
+          tag_name="v${version}"
+          build_version="${version%%-*}"
+          if [[ "$version" == *-* ]]; then
+            is_prerelease="true"
+          else
+            is_prerelease="false"
+          fi
+
+          if [[ "$REF_TYPE" == "tag" ]]; then
+            tag_exists="true"
+            checkout_ref="refs/tags/${tag_name}"
+          elif git ls-remote --exit-code --tags origin "refs/tags/${tag_name}" >/dev/null 2>&1; then
+            tag_exists="true"
+            checkout_ref="refs/tags/${tag_name}"
+            echo "Found existing tag ${tag_name}; building from ${checkout_ref}."
+          else
+            tag_exists="false"
+            checkout_ref="${TARGET_SHA}"
+            echo "Tag ${tag_name} not found; building from ${TARGET_SHA} and creating ${tag_name}."
+          fi
+
+          {
+            echo "version=${version}"
+            echo "build_version=${build_version}"
+            echo "tag_name=${tag_name}"
+            echo "tag_exists=${tag_exists}"
+            echo "checkout_ref=${checkout_ref}"
+            echo "is_prerelease=${is_prerelease}"
+          } >> "$GITHUB_OUTPUT"
 
   test:
+    needs: [prepare]
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.checkout_ref }}
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -61,10 +100,12 @@ jobs:
     needs: [prepare, test]
     runs-on: ubuntu-latest
     env:
-      RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
+      RELEASE_BUILD_VERSION: ${{ needs.prepare.outputs.build_version }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.checkout_ref }}
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -86,7 +127,7 @@ jobs:
           --product "Path.AI"
           --company "Git-Ling"
           --bundle-id com.gitling.pathai
-          --build-version "$RELEASE_VERSION"
+          --build-version "$RELEASE_BUILD_VERSION"
           --build-number "$GITHUB_RUN_NUMBER"
           --python-version 3.13
           --yes
@@ -103,9 +144,12 @@ jobs:
     runs-on: windows-latest
     env:
       RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
+      RELEASE_BUILD_VERSION: ${{ needs.prepare.outputs.build_version }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.checkout_ref }}
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -122,7 +166,7 @@ jobs:
           --product "Path.AI"
           --company "Git-Ling"
           --bundle-id com.gitling.pathai
-          --build-version "$env:RELEASE_VERSION"
+          --build-version "$env:RELEASE_BUILD_VERSION"
           --build-number "$env:GITHUB_RUN_NUMBER"
           --python-version 3.13
           --yes
@@ -145,12 +189,26 @@ jobs:
           retention-days: 7
 
   publish:
-    if: startsWith(github.ref, 'refs/tags/v')
     needs: [prepare, android, windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - name: Check out target commit
+        if: needs.prepare.outputs.tag_exists != 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.checkout_ref }}
+      - name: Create and push tag
+        if: needs.prepare.outputs.tag_exists != 'true'
+        env:
+          RELEASE_TAG: ${{ needs.prepare.outputs.tag_name }}
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$RELEASE_TAG" -m "Release $RELEASE_TAG"
+          git push origin "refs/tags/$RELEASE_TAG"
       - name: Download release packages
         uses: actions/download-artifact@v4
         with:
@@ -159,8 +217,21 @@ jobs:
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.ref_name }}
-        run: >-
-          gh release create "$RELEASE_TAG" dist/*
-          --title "Path.AI $RELEASE_TAG"
-          --generate-notes
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ needs.prepare.outputs.tag_name }}
+          IS_PRERELEASE: ${{ needs.prepare.outputs.is_prerelease }}
+        shell: bash
+        run: |
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" dist/* --clobber
+          else
+            args=(
+              release create "$RELEASE_TAG" dist/*
+              --title "Path.AI $RELEASE_TAG"
+              --generate-notes
+            )
+            if [[ "$IS_PRERELEASE" == "true" ]]; then
+              args+=(--prerelease)
+            fi
+            gh "${args[@]}"
+          fi
