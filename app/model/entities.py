@@ -52,12 +52,35 @@ class Skill:
 
 @dataclass(frozen=True)
 class Program:
+    """Legacy flat program record (kept for backwards compatibility)."""
     id: str
     name: str
     college_id: str
     trait_weights: Dict[str, int]      # trait -> 0..3
     hei_ids: Tuple[str, ...]           # many-to-many junction to HEI
     skill_weights: Dict[str, int] = field(default_factory=dict)   # skill -> 0..3
+
+
+@dataclass(frozen=True)
+class Degree:
+    """CHED-standardized degree program (ML prediction target).
+
+    Trait/skill weights belong to the degree itself, not to any specific
+    institution's offering.
+    """
+    id: str
+    name: str
+    college_id: str
+    trait_weights: Dict[str, int]      # trait -> 0..3
+    skill_weights: Dict[str, int] = field(default_factory=dict)   # skill -> 0..3
+
+
+@dataclass(frozen=True)
+class Offering:
+    """Junction: links an HEI to a degree at a specific campus."""
+    hei_id: str
+    degree_id: str
+    campus: Optional[str] = None       # None -> falls back to HEI municipality
 
 
 # ---------- student input ----------
@@ -133,14 +156,25 @@ class IntakeAnswers:
 
 @dataclass
 class Recommendation:
-    program: Program
+    """Single recommendation result returned by the engine."""
+    degree: Degree
     college: College
-    match_pct: int
-    rank_score: float
+    match_pct: int                     # round(base * 100), displayed to user
+    rank_score: float                  # base + bonus, used for sorting only
     badges: List[str]
     rationale: str
-    heis: List[HEI]
-    fit_basis: str = "traits"          # "skills" | "traits"; default keeps older call sites valid
+    offerings: List[dict]              # enriched HEI + campus payloads
+    fit_basis: str = "traits"          # "skills" | "traits"
+
+    @property
+    def program(self) -> Degree:
+        """Compatibility alias for the reverted Program-based API."""
+        return self.degree
+
+    @property
+    def heis(self) -> List[dict]:
+        """Compatibility alias for the reverted flat HEI payload."""
+        return self.offerings
 
     def payload(self) -> dict:
         """JSON-safe, view-ready dict (also what gets persisted)."""
