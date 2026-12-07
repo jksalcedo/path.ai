@@ -46,17 +46,24 @@ async def test_controller_persists_answers_and_submitted_results(storage_reposit
 
 
 @pytest.mark.asyncio
-async def test_controller_uses_skill_answers_when_submitting(storage_repository):
+async def test_controller_persists_skill_answers_without_degree_skill_weights(
+    storage_repository,
+):
     controller = PathAIController(storage_repository)
     await controller.initialize()
     all_college_ids = [college["id"] for college in controller.college_catalog()]
-    for skill in controller.skill_catalog(all_college_ids):
+    skills = controller.skill_catalog(all_college_ids)
+    for skill in skills:
         await controller.set_skill(skill["key"], 5)
 
+    assert all(
+        controller.answers()["skills"]["values"][skill["key"]] == 5
+        for skill in skills
+    )
     results = await controller.submit()
 
     assert results
-    assert all(result["fit_basis"] == "skills" for result in results)
+    assert all(result["fit_basis"] == "traits" for result in results)
 
 
 @pytest.mark.asyncio
