@@ -19,14 +19,14 @@ flowchart TD
     V[Flet UI / View] --> C[PathAIController]
     C --> R[Repositories]
     C --> M[MatchingEngine]
-    V -.-> S[StorageBackend Adapter]
+    C --> DB[(SQLite database)]
 
 *Frontend responsibilities:*
 - Build screens, navigation, and UI components.
 - Collect and validate user inputs.
 - Call controller methods to save answers and retrieve data.
 - Display recommendations and associated institutions and campuses.
-- Implement the StorageBackend adapter for device storage.
+- Persist user data through the model's SQLite repository.
 
 *Important:* Do not directly import or access Model components. All application data must go through the controller.
 
@@ -50,7 +50,7 @@ Save user answers immediately as they progress through the intake.
 
 Initialize the controller:
 
-controller = PathAIController(storage_backend)
+controller = PathAIController()
 
 ### Retrieve Data
 
@@ -105,22 +105,14 @@ Each result contains:
 
 ## 6. Local Storage
 
-User data is stored locally using the StorageBackend interface.
+User data is stored in a SQLite database under the operating system's
+application-data directory. Flet's `FLET_APP_STORAGE_DATA` directory is used
+when available; otherwise the repository selects the platform-appropriate
+user-data directory. The database stores intake answers, saved assessments,
+recommendations, and undo history.
 
-| Key | Stored Data |
-|---|---|
-| pathai.answers | Intake answers |
-| pathai.results | Latest recommendation results |
-| pathai.last_active | Last activity timestamp |
-
-The frontend must provide the storage adapter implementing:
-
-get(key)
-set(key, value)
-remove(key)
-keys()
-
-*Data retention:* Automatically remove saved data after 30 days of inactivity or when the user selects Clear My Data.
+The current intake assessment is removed after 30 days of inactivity. Saved
+plans remain on the device until the user selects Clear My Data.
 
 ## 7. Development Constraints
 
