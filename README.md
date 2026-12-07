@@ -65,7 +65,7 @@ The recommendation engine will use a manually compiled and labeled dataset of co
 - **Framework:** Flet
 - **Machine Learning:** scikit-learn
 - **Recommendation Method:** Content-based filtering / Weighted scoring
-- **Data Storage:** SQLite (local device storage)
+- **Data Storage:** JSON / Local Storage
 
 ## Platform
 
@@ -76,7 +76,6 @@ The recommendation engine will use a manually compiled and labeled dataset of co
 
 - No user accounts or login required.
 - Student profiles and assessment responses are stored locally on the device.
-- Assessments and saved recommendations are stored in a local SQLite database under Flet's `FLET_APP_STORAGE_DATA` directory.
 - Recommendation processing runs entirely on-device.
 - No external AI API or cloud-based inference service is required.
 
