@@ -65,7 +65,7 @@ The recommendation engine will use a manually compiled and labeled dataset of co
 - **Framework:** Flet
 - **Machine Learning:** scikit-learn
 - **Recommendation Method:** Content-based filtering / Weighted scoring
-- **Data Storage:** JSON / Local Storage
+- **Data Storage:** SQLite (local device database)
 
 ## Platform
 

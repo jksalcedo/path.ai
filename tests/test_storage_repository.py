@@ -1,46 +1,77 @@
 import pytest
 
 from app.model.entities import IntakeAnswers
-from app.model.storage_repository import LocalStorageRepository
+from app.model.storage_repository import SQLiteStorageRepository
 
 
 @pytest.mark.asyncio
-async def test_saved_answers_round_trip(storage_backend):
-    repository = LocalStorageRepository(storage_backend)
+async def test_answers_and_results_round_trip(storage_repository):
     answers = IntakeAnswers(step=3)
     answers.traits.set("creative", 5)
+    payloads = [{"program": {"id": "bsit", "name": "Information Technology"}}]
 
-    await repository.save_answers(answers)
-    restored = await repository.load_answers()
+    await storage_repository.save_answers(answers)
+    await storage_repository.save_results(payloads)
 
+    reopened = SQLiteStorageRepository(storage_repository.database_path)
+    restored = await reopened.load_answers()
     assert restored is not None
     assert restored.step == 3
     assert restored.traits.values["creative"] == 5
+    assert await reopened.load_results() == payloads
 
 
 @pytest.mark.asyncio
-async def test_expired_data_is_cleared_but_unrelated_data_is_preserved(
-    storage_backend, monkeypatch
+async def test_expired_current_assessment_is_cleared_but_saved_plans_remain(
+    storage_repository, monkeypatch
 ):
     now = 2_000_000_000
     monkeypatch.setattr("app.model.storage_repository.time.time", lambda: now)
-    storage_backend.data.update(
-        {
-            "pathai.last_active": str(now - LocalStorageRepository.TTL_SECONDS - 1),
-            "pathai.answers": "{}",
-            "another_app.setting": "keep",
-        }
+    await storage_repository.save_answers(IntakeAnswers())
+    await storage_repository.create_assessment(IntakeAnswers(), "saved-plan")
+    monkeypatch.setattr(
+        "app.model.storage_repository.time.time",
+        lambda: now + SQLiteStorageRepository.TTL_SECONDS + 1,
     )
-    repository = LocalStorageRepository(storage_backend)
 
-    assert await repository.purge_if_expired() is True
-    assert storage_backend.data == {"another_app.setting": "keep"}
+    assert await storage_repository.purge_if_expired() is True
+    assert await storage_repository.has_saved() is False
+    assert await storage_repository.get_assessment("saved-plan") is not None
 
 
 @pytest.mark.asyncio
-async def test_invalid_saved_answers_are_removed(storage_backend):
-    storage_backend.data["pathai.answers"] = "{invalid json"
-    repository = LocalStorageRepository(storage_backend)
+async def test_assessment_and_recommendation_deletes_can_be_undone(storage_repository):
+    assessment_id = await storage_repository.create_assessment(
+        IntakeAnswers(), "assessment-1"
+    )
+    await storage_repository.update_assessment_details(
+        assessment_id, {"student_alias": "Student A"}
+    )
+    recommendation_id = await storage_repository.create_saved_recommendation(
+        assessment_id,
+        {
+            "program": {"id": "bsit", "name": "Information Technology"},
+            "college": {"id": "computing", "name": "Computing"},
+            "match_pct": 87,
+        },
+    )
 
-    assert await repository.load_answers() is None
-    assert "pathai.answers" not in storage_backend.data
+    assert await storage_repository.soft_delete_saved_recommendation(
+        recommendation_id
+    )
+    assert await storage_repository.search_saved_recommendations(
+        assessment_id=assessment_id
+    ) == []
+    assert await storage_repository.undo_last_action()
+    assert len(
+        await storage_repository.search_saved_recommendations(
+            assessment_id=assessment_id
+        )
+    ) == 1
+
+    assert await storage_repository.soft_delete_assessment(assessment_id)
+    assert await storage_repository.search_assessments() == []
+    assert await storage_repository.undo_last_action()
+    restored = await storage_repository.get_assessment(assessment_id)
+    assert restored is not None
+    assert restored["details"]["student_alias"] == "Student A"
