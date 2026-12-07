@@ -7,12 +7,12 @@ from typing import List, Optional
 from app.model.dataset_repository import DatasetRepository
 from app.model.entities import TRAIT_INFO, IntakeAnswers, SkillProfile
 from app.model.matching_engine import RuleBasedEngine, JsonDecisionTreeEngine
-from app.model.storage_repository import LocalStorageRepository, StorageBackend
+from app.model.storage_repository import SQLiteStorageRepository
 
 
 class PathAIController:
-    def __init__(self, storage_backend: StorageBackend, data_dir: Optional[str] = None):
-        self._storage = LocalStorageRepository(storage_backend)
+    def __init__(self, storage: SQLiteStorageRepository, data_dir: Optional[str] = None):
+        self._storage = storage
         self._dataset = DatasetRepository(data_dir)
         try:
             from app.model.json_tree_engine import JsonDecisionTreeEngine
@@ -101,8 +101,8 @@ class PathAIController:
             skills=self._answers.skills,
         )
         payloads = [r.payload() for r in recs]
-        await self._storage.save_results(payloads)
         await self._persist()
+        await self._storage.save_results(payloads)
         return payloads
 
     async def clear_my_data(self) -> None:
