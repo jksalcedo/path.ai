@@ -15,9 +15,11 @@
     "business",
     "computing",
     "education",
+    "engineering",
     "health",
     "hospitality",
     "maritime",
+    "safety",
     "sciences",
     "social",
     "trades"
@@ -27,422 +29,566 @@
     {
       "id": 0,
       "leaf": false,
-      "feature": "creative",
-      "threshold": 3.5,
+      "feature": "analytical",
+      "threshold": 4.5,
       "left": 1,
       "right": 32,
-      "n": 280
+      "n": 258
     },
     {
       "id": 1,
       "leaf": false,
-      "feature": "entrepreneurial",
-      "threshold": 3.5,
+      "feature": "technical",
+      "threshold": 4.5,
       "left": 2,
       "right": 23,
-      "n": 241
+      "n": 185
     },
     {
       "id": 2,
       "leaf": false,
-      "feature": "people",
+      "feature": "entrepreneurial",
       "threshold": 3.5,
       "left": 3,
-      "right": 14,
-      "n": 198
+      "right": 16,
+      "n": 130
     },
     {
       "id": 3,
       "leaf": false,
-      "feature": "analytical",
+      "feature": "organizational",
       "threshold": 4.5,
       "left": 4,
       "right": 11,
-      "n": 142
+      "n": 86
     },
     {
       "id": 4,
       "leaf": false,
-      "feature": "people",
+      "feature": "organizational",
       "threshold": 2.5,
       "left": 5,
       "right": 8,
-      "n": 60
+      "n": 49
     },
     {
       "id": 5,
       "leaf": false,
-      "feature": "creative",
-      "threshold": 1.5,
+      "feature": "technical",
+      "threshold": 2.5,
       "left": 6,
       "right": 7,
-      "n": 41
+      "n": 16
     },
     {
       "id": 6,
       "leaf": true,
-      "class": "maritime",
+      "class": "artscomm",
       "distribution": {
-        "maritime": 0.4345,
-        "sciences": 0.1502,
-        "trades": 0.4153
+        "artscomm": 1.0
       },
-      "n": 12
+      "n": 10
     },
     {
       "id": 7,
       "leaf": true,
-      "class": "trades",
+      "class": "artscomm",
       "distribution": {
-        "business": 0.0628,
-        "sciences": 0.0842,
-        "trades": 0.8531
+        "artscomm": 0.8077,
+        "trades": 0.1923
       },
-      "n": 29
+      "n": 6
     },
     {
       "id": 8,
       "leaf": false,
-      "feature": "creative",
-      "threshold": 2.5,
+      "feature": "people",
+      "threshold": 4.5,
       "left": 9,
       "right": 10,
-      "n": 19
+      "n": 33
     },
     {
       "id": 9,
       "leaf": true,
-      "class": "maritime",
+      "class": "sciences",
       "distribution": {
-        "maritime": 0.935,
-        "trades": 0.065
+        "artscomm": 0.0843,
+        "education": 0.2218,
+        "health": 0.1054,
+        "sciences": 0.2874,
+        "social": 0.2007,
+        "trades": 0.1004
       },
-      "n": 13
+      "n": 10
     },
     {
       "id": 10,
       "leaf": true,
-      "class": "trades",
+      "class": "education",
       "distribution": {
-        "artscomm": 0.2537,
-        "trades": 0.7463
+        "artscomm": 0.2115,
+        "education": 0.7885
       },
-      "n": 6
+      "n": 23
     },
     {
       "id": 11,
       "leaf": false,
-      "feature": "organizational",
-      "threshold": 1.5,
+      "feature": "technical",
+      "threshold": 2.5,
       "left": 12,
       "right": 13,
-      "n": 82
+      "n": 37
     },
     {
       "id": 12,
-      "leaf": true,
-      "class": "sciences",
-      "distribution": {
-        "sciences": 1.0
-      },
-      "n": 21
-    },
-    {
-      "id": 13,
-      "leaf": true,
-      "class": "sciences",
-      "distribution": {
-        "sciences": 1.0
-      },
-      "n": 61
-    },
-    {
-      "id": 14,
-      "leaf": false,
-      "feature": "technical",
-      "threshold": 4.5,
-      "left": 15,
-      "right": 20,
-      "n": 56
-    },
-    {
-      "id": 15,
-      "leaf": false,
-      "feature": "organizational",
-      "threshold": 4.5,
-      "left": 16,
-      "right": 17,
-      "n": 38
-    },
-    {
-      "id": 16,
-      "leaf": true,
-      "class": "social",
-      "distribution": {
-        "health": 0.4486,
-        "sciences": 0.0907,
-        "social": 0.4607
-      },
-      "n": 4
-    },
-    {
-      "id": 17,
-      "leaf": false,
-      "feature": "technical",
-      "threshold": 2.0,
-      "left": 18,
-      "right": 19,
-      "n": 34
-    },
-    {
-      "id": 18,
-      "leaf": true,
-      "class": "social",
-      "distribution": {
-        "education": 0.2803,
-        "social": 0.7197
-      },
-      "n": 6
-    },
-    {
-      "id": 19,
       "leaf": true,
       "class": "social",
       "distribution": {
         "social": 1.0
       },
-      "n": 28
+      "n": 13
     },
     {
-      "id": 20,
+      "id": 13,
       "leaf": false,
-      "feature": "organizational",
+      "feature": "technical",
       "threshold": 3.5,
-      "left": 21,
-      "right": 22,
-      "n": 18
+      "left": 14,
+      "right": 15,
+      "n": 24
     },
     {
-      "id": 21,
+      "id": 14,
       "leaf": true,
-      "class": "health",
+      "class": "safety",
       "distribution": {
-        "health": 1.0
+        "safety": 0.6087,
+        "social": 0.3913
+      },
+      "n": 14
+    },
+    {
+      "id": 15,
+      "leaf": true,
+      "class": "safety",
+      "distribution": {
+        "safety": 1.0
       },
       "n": 10
     },
     {
+      "id": 16,
+      "leaf": false,
+      "feature": "people",
+      "threshold": 3.5,
+      "left": 17,
+      "right": 20,
+      "n": 44
+    },
+    {
+      "id": 17,
+      "leaf": false,
+      "feature": "organizational",
+      "threshold": 3.5,
+      "left": 18,
+      "right": 19,
+      "n": 23
+    },
+    {
+      "id": 18,
+      "leaf": true,
+      "class": "business",
+      "distribution": {
+        "artscomm": 0.3548,
+        "business": 0.4435,
+        "sciences": 0.2016
+      },
+      "n": 5
+    },
+    {
+      "id": 19,
+      "leaf": true,
+      "class": "business",
+      "distribution": {
+        "business": 1.0
+      },
+      "n": 18
+    },
+    {
+      "id": 20,
+      "leaf": false,
+      "feature": "analytical",
+      "threshold": 2.5,
+      "left": 21,
+      "right": 22,
+      "n": 21
+    },
+    {
+      "id": 21,
+      "leaf": true,
+      "class": "hospitality",
+      "distribution": {
+        "hospitality": 1.0
+      },
+      "n": 13
+    },
+    {
       "id": 22,
       "leaf": true,
-      "class": "health",
+      "class": "hospitality",
       "distribution": {
-        "health": 1.0
+        "artscomm": 0.0986,
+        "health": 0.1232,
+        "hospitality": 0.7782
       },
       "n": 8
     },
     {
       "id": 23,
       "leaf": false,
-      "feature": "organizational",
-      "threshold": 4.5,
+      "feature": "people",
+      "threshold": 4.0,
       "left": 24,
-      "right": 29,
-      "n": 43
+      "right": 31,
+      "n": 55
     },
     {
       "id": 24,
       "leaf": false,
-      "feature": "people",
-      "threshold": 4.5,
+      "feature": "analytical",
+      "threshold": 2.5,
       "left": 25,
       "right": 26,
-      "n": 25
+      "n": 37
     },
     {
       "id": 25,
       "leaf": true,
-      "class": "agriculture",
+      "class": "trades",
       "distribution": {
-        "agriculture": 0.833,
-        "business": 0.0793,
-        "hospitality": 0.0877
+        "trades": 1.0
       },
-      "n": 6
+      "n": 10
     },
     {
       "id": 26,
       "leaf": false,
-      "feature": "creative",
-      "threshold": 1.5,
+      "feature": "analytical",
+      "threshold": 3.5,
       "left": 27,
-      "right": 28,
-      "n": 19
+      "right": 30,
+      "n": 27
     },
     {
       "id": 27,
-      "leaf": true,
-      "class": "hospitality",
-      "distribution": {
-        "hospitality": 0.8296,
-        "social": 0.1704
-      },
-      "n": 7
+      "leaf": false,
+      "feature": "entrepreneurial",
+      "threshold": 2.5,
+      "left": 28,
+      "right": 29,
+      "n": 19
     },
     {
       "id": 28,
       "leaf": true,
-      "class": "hospitality",
+      "class": "trades",
       "distribution": {
-        "hospitality": 1.0
+        "maritime": 0.4667,
+        "trades": 0.5333
       },
-      "n": 12
+      "n": 14
     },
     {
       "id": 29,
-      "leaf": false,
-      "feature": "analytical",
-      "threshold": 3.5,
-      "left": 30,
-      "right": 31,
-      "n": 18
+      "leaf": true,
+      "class": "maritime",
+      "distribution": {
+        "maritime": 0.8235,
+        "trades": 0.1765
+      },
+      "n": 5
     },
     {
       "id": 30,
       "leaf": true,
-      "class": "business",
+      "class": "maritime",
       "distribution": {
-        "business": 1.0
+        "maritime": 1.0
       },
       "n": 8
     },
     {
       "id": 31,
       "leaf": true,
-      "class": "business",
+      "class": "health",
       "distribution": {
-        "business": 1.0
+        "health": 1.0
       },
-      "n": 10
+      "n": 18
     },
     {
       "id": 32,
       "leaf": false,
-      "feature": "people",
-      "threshold": 3.5,
+      "feature": "organizational",
+      "threshold": 2.5,
       "left": 33,
-      "right": 34,
-      "n": 39
+      "right": 42,
+      "n": 73
     },
     {
       "id": 33,
-      "leaf": true,
-      "class": "computing",
-      "distribution": {
-        "artscomm": 0.0909,
-        "computing": 0.9091
-      },
-      "n": 4
+      "leaf": false,
+      "feature": "entrepreneurial",
+      "threshold": 2.5,
+      "left": 34,
+      "right": 41,
+      "n": 24
     },
     {
       "id": 34,
       "leaf": false,
       "feature": "organizational",
-      "threshold": 3.5,
+      "threshold": 1.5,
       "left": 35,
-      "right": 42,
-      "n": 35
+      "right": 38,
+      "n": 18
     },
     {
       "id": 35,
       "leaf": false,
-      "feature": "entrepreneurial",
+      "feature": "creative",
       "threshold": 1.5,
       "left": 36,
       "right": 37,
-      "n": 22
+      "n": 10
     },
     {
       "id": 36,
       "leaf": true,
-      "class": "education",
+      "class": "agriculture",
       "distribution": {
-        "artscomm": 0.322,
-        "education": 0.678
+        "agriculture": 0.55,
+        "sciences": 0.45
+      },
+      "n": 4
+    },
+    {
+      "id": 37,
+      "leaf": true,
+      "class": "sciences",
+      "distribution": {
+        "agriculture": 0.3793,
+        "sciences": 0.6207
       },
       "n": 6
     },
     {
-      "id": 37,
-      "leaf": false,
-      "feature": "technical",
-      "threshold": 2.5,
-      "left": 38,
-      "right": 41,
-      "n": 16
-    },
-    {
       "id": 38,
       "leaf": false,
-      "feature": "entrepreneurial",
-      "threshold": 2.5,
+      "feature": "people",
+      "threshold": 1.5,
       "left": 39,
       "right": 40,
-      "n": 10
+      "n": 8
     },
     {
       "id": 39,
       "leaf": true,
-      "class": "artscomm",
+      "class": "agriculture",
       "distribution": {
-        "artscomm": 1.0
+        "agriculture": 0.7857,
+        "sciences": 0.2143
       },
-      "n": 5
+      "n": 4
     },
     {
       "id": 40,
       "leaf": true,
-      "class": "artscomm",
+      "class": "agriculture",
       "distribution": {
-        "artscomm": 1.0
+        "agriculture": 0.7857,
+        "sciences": 0.2143
       },
-      "n": 5
+      "n": 4
     },
     {
       "id": 41,
       "leaf": true,
-      "class": "artscomm",
+      "class": "sciences",
       "distribution": {
-        "artscomm": 0.8261,
-        "education": 0.1739
+        "agriculture": 0.3793,
+        "sciences": 0.6207
       },
       "n": 6
     },
     {
       "id": 42,
       "leaf": false,
-      "feature": "entrepreneurial",
-      "threshold": 1.5,
+      "feature": "organizational",
+      "threshold": 3.5,
       "left": 43,
-      "right": 44,
-      "n": 13
+      "right": 52,
+      "n": 49
     },
     {
       "id": 43,
-      "leaf": true,
-      "class": "education",
-      "distribution": {
-        "education": 1.0
-      },
-      "n": 7
+      "leaf": false,
+      "feature": "people",
+      "threshold": 1.5,
+      "left": 44,
+      "right": 45,
+      "n": 30
     },
     {
       "id": 44,
       "leaf": true,
-      "class": "education",
+      "class": "computing",
       "distribution": {
-        "education": 1.0
+        "computing": 0.6984,
+        "sciences": 0.3016
       },
       "n": 6
+    },
+    {
+      "id": 45,
+      "leaf": false,
+      "feature": "people",
+      "threshold": 2.5,
+      "left": 46,
+      "right": 49,
+      "n": 24
+    },
+    {
+      "id": 46,
+      "leaf": false,
+      "feature": "entrepreneurial",
+      "threshold": 2.5,
+      "left": 47,
+      "right": 48,
+      "n": 12
+    },
+    {
+      "id": 47,
+      "leaf": true,
+      "class": "agriculture",
+      "distribution": {
+        "agriculture": 0.3038,
+        "computing": 0.1439,
+        "engineering": 0.3038,
+        "sciences": 0.2485
+      },
+      "n": 7
+    },
+    {
+      "id": 48,
+      "leaf": true,
+      "class": "engineering",
+      "distribution": {
+        "computing": 0.1988,
+        "engineering": 0.6295,
+        "sciences": 0.1717
+      },
+      "n": 5
+    },
+    {
+      "id": 49,
+      "leaf": false,
+      "feature": "creative",
+      "threshold": 1.5,
+      "left": 50,
+      "right": 51,
+      "n": 12
+    },
+    {
+      "id": 50,
+      "leaf": true,
+      "class": "engineering",
+      "distribution": {
+        "agriculture": 0.2533,
+        "computing": 0.24,
+        "engineering": 0.5067
+      },
+      "n": 4
+    },
+    {
+      "id": 51,
+      "leaf": true,
+      "class": "agriculture",
+      "distribution": {
+        "agriculture": 0.3916,
+        "computing": 0.371,
+        "engineering": 0.1305,
+        "sciences": 0.1068
+      },
+      "n": 8
+    },
+    {
+      "id": 52,
+      "leaf": false,
+      "feature": "creative",
+      "threshold": 1.5,
+      "left": 53,
+      "right": 56,
+      "n": 19
+    },
+    {
+      "id": 53,
+      "leaf": false,
+      "feature": "people",
+      "threshold": 1.5,
+      "left": 54,
+      "right": 55,
+      "n": 9
+    },
+    {
+      "id": 54,
+      "leaf": true,
+      "class": "computing",
+      "distribution": {
+        "computing": 0.587,
+        "engineering": 0.413
+      },
+      "n": 5
+    },
+    {
+      "id": 55,
+      "leaf": true,
+      "class": "engineering",
+      "distribution": {
+        "engineering": 1.0
+      },
+      "n": 4
+    },
+    {
+      "id": 56,
+      "leaf": false,
+      "feature": "people",
+      "threshold": 1.5,
+      "left": 57,
+      "right": 58,
+      "n": 10
+    },
+    {
+      "id": 57,
+      "leaf": true,
+      "class": "engineering",
+      "distribution": {
+        "computing": 0.3871,
+        "engineering": 0.6129
+      },
+      "n": 5
+    },
+    {
+      "id": 58,
+      "leaf": true,
+      "class": "computing",
+      "distribution": {
+        "computing": 0.7912,
+        "engineering": 0.2088
+      },
+      "n": 5
     }
   ],
   "status": "Trained offline on CHED-rubric-derived labels; inference-only on device."
