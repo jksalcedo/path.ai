@@ -1,8 +1,8 @@
 """Program-specific curriculum, licensure, career, and cluster visual metadata (View layer)."""
 
 import re
-import flet as ft
 
+import flet as ft
 
 # Cluster visual icons & subtitle accents matched by normalized cluster name keywords
 CLUSTER_VISUALS: list[tuple[tuple[str, ...], str, str]] = [

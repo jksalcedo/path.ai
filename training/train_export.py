@@ -1,8 +1,11 @@
 """Train decision tree on rubric-labeled profiles, evaluate, export JSON rules.
 Output: training/out/model_rules.json, metrics.json, confusion_matrix.csv
 """
-import csv, json
+import csv
+import json
+from collections import Counter
 from pathlib import Path
+
 import numpy as np
 from sklearn.metrics import accuracy_score, confusion_matrix, f1_score
 from sklearn.model_selection import train_test_split
@@ -21,8 +24,7 @@ classes = sorted(set(y))
 print(f"{len(rows)} rows | {len(classes)} classes")
 
 # --- Stratified split ---
-from collections import Counter as _Counter
-_class_counts = _Counter(y)
+_class_counts = Counter(y)
 _min_class = min(_class_counts.values())
 if _min_class < 2:
     raise ValueError(
@@ -112,4 +114,4 @@ metrics = {
 (OUT / "metrics.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")
 
 print(f"\nExported {len(nodes)} nodes -> training/out/model_rules.json")
-print(f"Copy to app: cp training/out/model_rules.json app/data/model_rules.json")
+print("Copy to app: cp training/out/model_rules.json app/data/model_rules.json")

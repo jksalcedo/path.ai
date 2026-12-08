@@ -8,7 +8,6 @@ Three-layer intake:
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
-from typing import Dict, List, Optional, Tuple
 
 TRAIT_KEYS = ("analytical", "creative", "technical", "people", "organizational", "entrepreneurial")
 
@@ -39,7 +38,7 @@ class HEI:
 class College:
     id: str
     name: str
-    trait_weights: Dict[str, int]      # trait -> 0..3
+    trait_weights: dict[str, int]      # trait -> 0..3
 
 
 @dataclass(frozen=True)
@@ -56,9 +55,9 @@ class Program:
     id: str
     name: str
     college_id: str
-    trait_weights: Dict[str, int]      # trait -> 0..3
-    hei_ids: Tuple[str, ...]           # many-to-many junction to HEI
-    skill_weights: Dict[str, int] = field(default_factory=dict)   # skill -> 0..3
+    trait_weights: dict[str, int]      # trait -> 0..3
+    hei_ids: tuple[str, ...]           # many-to-many junction to HEI
+    skill_weights: dict[str, int] = field(default_factory=dict)   # skill -> 0..3
 
 
 @dataclass(frozen=True)
@@ -71,8 +70,8 @@ class Degree:
     id: str
     name: str
     college_id: str
-    trait_weights: Dict[str, int]      # trait -> 0..3
-    skill_weights: Dict[str, int] = field(default_factory=dict)   # skill -> 0..3
+    trait_weights: dict[str, int]      # trait -> 0..3
+    skill_weights: dict[str, int] = field(default_factory=dict)   # skill -> 0..3
 
 
 @dataclass(frozen=True)
@@ -80,7 +79,7 @@ class Offering:
     """Junction: links an HEI to a degree at a specific campus."""
     hei_id: str
     degree_id: str
-    campus: Optional[str] = None       # None -> falls back to HEI municipality
+    campus: str | None = None       # None -> falls back to HEI municipality
 
 
 # ---------- student input ----------
@@ -88,7 +87,7 @@ class Offering:
 @dataclass
 class TraitProfile:
     """Layer 2. Six traits, each 1..5."""
-    values: Dict[str, int] = field(default_factory=lambda: {t: 3 for t in TRAIT_KEYS})
+    values: dict[str, int] = field(default_factory=lambda: {t: 3 for t in TRAIT_KEYS})
 
     def set(self, key: str, value: int) -> None:
         if key not in TRAIT_KEYS:
@@ -99,7 +98,7 @@ class TraitProfile:
 @dataclass
 class SkillProfile:
     """Layer 3. Sparse — only answered skills are stored."""
-    values: Dict[str, int] = field(default_factory=dict)
+    values: dict[str, int] = field(default_factory=dict)
 
     def set(self, key: str, value: int) -> None:
         self.values[key] = max(1, min(5, int(value)))
@@ -109,8 +108,8 @@ class SkillProfile:
 class Preferences:
     """Layer 1, model-adjacent only (soft boosts in the engine)."""
     prefers_tuition_free: bool = False
-    budget_cap: Optional[int] = None
-    location: Optional[str] = None
+    budget_cap: int | None = None
+    location: str | None = None
     willing_to_relocate: bool = False
     scholarship_need: bool = False
 
@@ -118,9 +117,9 @@ class Preferences:
 @dataclass
 class StudentProfile:
     """Layer 1, optional context. NEVER passed to the matching engine."""
-    strand: Optional[str] = None
-    grade_band: Optional[str] = None
-    gender: Optional[str] = None
+    strand: str | None = None
+    grade_band: str | None = None
+    gender: str | None = None
 
 
 @dataclass
@@ -135,7 +134,7 @@ class IntakeAnswers:
         return asdict(self)
 
     @classmethod
-    def from_dict(cls, d: dict) -> "IntakeAnswers":
+    def from_dict(cls, d: dict) -> IntakeAnswers:
         traits = TraitProfile()
         traits.values.update(d.get("traits", {}).get("values", {}))
         # filter unknown keys so pre-migration saves (e.g. budget_cap) load safely
@@ -161,9 +160,9 @@ class Recommendation:
     college: College
     match_pct: int                     # round(base * 100), displayed to user
     rank_score: float                  # base + bonus, used for sorting only
-    badges: List[str]
+    badges: list[str]
     rationale: str
-    offerings: List[dict]              # enriched HEI + campus payloads
+    offerings: list[dict]              # enriched HEI + campus payloads
     fit_basis: str = "traits"          # "skills" | "traits"
 
     @property
@@ -172,7 +171,7 @@ class Recommendation:
         return self.degree
 
     @property
-    def heis(self) -> List[dict]:
+    def heis(self) -> list[dict]:
         """Compatibility alias for the reverted flat HEI payload."""
         return self.offerings
 

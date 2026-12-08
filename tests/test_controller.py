@@ -113,5 +113,18 @@ async def test_saved_plan_workflow_is_persisted_and_undoable(storage_repository)
         assessment_id, "Reviewed"
     )
     assert succeeded
-    assert await controller.undo_last_action()
+    undone, message = await controller.undo_last_action()
+    assert undone
+    assert message == "Restored previous workflow status."
     assert (await controller.list_assessments())[0]["status"] == "Completed"
+
+
+@pytest.mark.asyncio
+async def test_controller_reports_when_there_is_nothing_to_undo(storage_repository):
+    controller = PathAIController(storage_repository)
+    await controller.initialize()
+
+    undone, message = await controller.undo_last_action()
+
+    assert not undone
+    assert message == "Nothing to undo."

@@ -1,7 +1,7 @@
 import pytest
 
 from app.model.dataset_repository import DatasetRepository
-from app.model.entities import Preferences, SkillProfile, TRAIT_KEYS, TraitProfile
+from app.model.entities import TRAIT_KEYS, Preferences, SkillProfile, TraitProfile
 from app.model.matching_engine import RuleBasedEngine
 
 

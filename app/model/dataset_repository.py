@@ -10,20 +10,19 @@ import json
 from collections import defaultdict
 from dataclasses import asdict
 from pathlib import Path
-from typing import Dict, List, Optional
 
-from app.model.entities import College, Degree, HEI, Offering, Program, Skill
+from app.model.entities import HEI, College, Degree, Offering, Program, Skill
 
 
 class DatasetRepository:
-    def __init__(self, data_dir: Optional[str] = None):
+    def __init__(self, data_dir: str | None = None):
         self._dir = Path(data_dir) if data_dir else Path(__file__).resolve().parent.parent / "data"
-        self._heis: Dict[str, HEI] = {}
-        self._programs: List[Program] = []
-        self._degrees: Dict[str, Degree] = {}
-        self._offerings_by_degree: Dict[str, List[Offering]] = defaultdict(list)
-        self._colleges: Dict[str, College] = {}
-        self._skills: List[Skill] = []
+        self._heis: dict[str, HEI] = {}
+        self._programs: list[Program] = []
+        self._degrees: dict[str, Degree] = {}
+        self._offerings_by_degree: dict[str, list[Offering]] = defaultdict(list)
+        self._colleges: dict[str, College] = {}
+        self._skills: list[Skill] = []
         self._load()
 
     def _read_collection(self, filename: str, collection: str) -> list:
@@ -141,47 +140,47 @@ class DatasetRepository:
 
     # --- HEIs ---
 
-    def heis(self) -> List[HEI]:
+    def heis(self) -> list[HEI]:
         return list(self._heis.values())
 
-    def hei(self, hei_id: str) -> Optional[HEI]:
+    def hei(self, hei_id: str) -> HEI | None:
         return self._heis.get(hei_id)
 
-    def locations(self) -> List[str]:
+    def locations(self) -> list[str]:
         return sorted({heit.municipality for heit in self._heis.values()})
 
     # --- colleges / skills ---
 
-    def colleges(self) -> List[College]:
+    def colleges(self) -> list[College]:
         return list(self._colleges.values())
 
-    def college(self, college_id: str) -> Optional[College]:
+    def college(self, college_id: str) -> College | None:
         return self._colleges.get(college_id)
 
-    def skills(self) -> List[Skill]:
+    def skills(self) -> list[Skill]:
         return list(self._skills)
 
-    def skills_for(self, college_ids: List[str]) -> List[Skill]:
+    def skills_for(self, college_ids: list[str]) -> list[Skill]:
         ids = set(college_ids)
         return [skill for skill in self._skills if skill.college_id in ids]
 
     # --- legacy flat program API (kept for compatibility) ---
 
-    def programs(self) -> List[Program]:
+    def programs(self) -> list[Program]:
         return list(self._programs)
 
-    def heis_for(self, program: Program) -> List[HEI]:
+    def heis_for(self, program: Program) -> list[HEI]:
         return [self._heis[i] for i in program.hei_ids if i in self._heis]
 
     # --- relational degree API ---
 
-    def degrees(self) -> List[Degree]:
+    def degrees(self) -> list[Degree]:
         return list(self._degrees.values())
 
-    def offerings_for(self, degree: Degree) -> List[Offering]:
+    def offerings_for(self, degree: Degree) -> list[Offering]:
         return list(self._offerings_by_degree.get(degree.id, []))
 
-    def enrich_offerings(self, offerings: List[Offering]) -> List[dict]:
+    def enrich_offerings(self, offerings: list[Offering]) -> list[dict]:
         """Attach full HEI details and a campus fallback to each offering."""
         enriched = []
         for offering in offerings:
