@@ -20,5 +20,6 @@ This project follows a human-maintained changelog. Entries describe repository c
 
 ### Release status
 
-- No public GitHub Release or `v1.0.0` tag has been created.
+- Pre-release builds `v1.0.0-beta.1` and `v1.0.0-beta.2` were published on 7 December 2026 with Windows and Android artifacts.
+- No stable `v1.0.0` release has been published.
 - Standalone package and clean-machine verification status is recorded in `docs/cs3110/test-evidence.md`.

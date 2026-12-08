@@ -2,67 +2,208 @@
 
 **Offline-first college program and higher education institution recommender for Camarines Sur**
 
+## Demo video
+
+> **Demo video:** _TODO — add the unlisted YouTube link to the 10–15 minute demo and code walkthrough here
+
+## Project at a glance
+
 | | |
 |---|---|
 | Team | Git-Ling |
 | Courses | CCCS 106 — Application Development and Emerging Technologies; CS 3110 — Software Engineering 1 |
 | Members | Kurt Rainier B. Aquino, Chris Jericho Francisco, Jaressen Kyle Salcedo |
-| Current version | 1.0.0 (local project version; no public release published) |
+| Latest published pre-release | [`v1.0.0-beta.2`](https://github.com/jksalcedo/path.ai/releases/tag/v1.0.0-beta.2) (7 December 2026) |
+| Application version | `1.0.0` |
+| License | GNU GPL version 3.0 only (`GPL-3.0-only`) |
 
-Path.AI helps senior high school students explore degree programs and HEIs that may suit their interests, self-reported strengths, and preferences. It is a decision-support prototype, not a validated career assessment and not a substitute for guidance from students, families, counselors, or HEIs.
+Path.AI helps senior high school students explore degree programs and higher education institutions (HEIs) that may suit their interests, self-reported strengths, and preferences. It combines a three-stage intake, a local recommendation engine, and a saved-plan workflow. The app is a decision-support prototype, not a validated career assessment and not a substitute for guidance from students, families, counselors, or HEIs.
 
 ## Screenshots
 
-| Desktop (1280 px) | Mobile-width (390 px) |
+| Desktop-width view | Phone-width view |
 |---|---|
-| ![Path.AI welcome screen at desktop width](docs/screenshots/desktop.png) | ![Path.AI welcome screen at mobile width](docs/screenshots/mobile.png) |
+| ![Path.AI welcome screen at desktop width](docs/screenshots/desktop.png) | ![Path.AI welcome screen at phone width](docs/screenshots/mobile.png) |
 
-These are screenshots of the local welcome screen; they contain no submitted student profile.
+The screenshots show the welcome screen at desktop and phone widths. They contain no submitted student profile or saved-plan contents.
 
 ## Features
 
-- Three-stage intake: preferences, 18 Likert items across six traits, and an adaptive skills follow-up.
-- Ranks degree programs across selected academic clusters, including fit percentage, rationale, preference badges, and local HEI/campus offerings.
-- Lets users review and save assessment plans, manage shortlist entries, and use supported workflow statuses and undo.
-- Provides a summary dashboard, responsive navigation, and light/dark themes.
-- Runs recommendation and persistence locally. No account or network service is required for the app's normal workflow.
+- **Integration option: State Option.** Application state is managed by the in-process `PathAIController` and persisted locally in SQLite. There is no runtime API, account service, cloud database, or remote AI call.
+- **Three-stage intake:** preferences, 18 Likert items across six traits, and an adaptive skills follow-up.
+- **Explainable recommendations:** ranks degree programs across selected academic clusters with fit percentage, rationale, preference badges, and local HEI/campus offerings.
+- **Saved-plan workflow:** save and review assessment plans, manage shortlist entries, advance Draft → Completed → Reviewed → Archived, and undo supported delete/status actions.
+- **Local-first privacy:** recommendation and persistence work offline; no name, contact detail, or login is required.
+- **Responsive interface:** desktop and phone layouts, summary dashboard, and light/dark themes.
 
-## Requirements
+## Download and install
 
-- Python 3.12 or later (the CI workflow currently tests Python 3.12).
-- Windows, macOS, or Linux for running from source. Windows is the configured standalone target.
-- An internet connection for the initial dependency installation only.
+The latest published build is the **pre-release** [`v1.0.0-beta.2`](https://github.com/jksalcedo/path.ai/releases/tag/v1.0.0-beta.2). A stable `v1.0.0` release has not been published.
 
-## Install and run from source
+| Asset | Platform | Size | SHA-256 |
+|---|---|---:|---|
+| [`Path.AI-Windows-v1.0.0-beta.2.zip`](https://github.com/jksalcedo/path.ai/releases/download/v1.0.0-beta.2/Path.AI-Windows-v1.0.0-beta.2.zip) | Windows 10/11, 64-bit | 83,721,932 bytes | `86a079e63db832d467d9eb33a820ec08020b9379a39e12e484067d4dab2deb76` |
+| [`path_ai.apk`](https://github.com/jksalcedo/path.ai/releases/download/v1.0.0-beta.2/path_ai.apk) | Android | 136,608,857 bytes | `6d246fc844260717eadaf299baf30c49b327ae869437f5e20e8fbf73f508fba6` |
+
+### System requirements
+
+- **Windows package:** Windows 10 or Windows 11, 64-bit. Python is not required on the target machine.
+- **Android package:** an Android device or emulator supported by the Flet 0.86.5 build. Physical-device testing is still pending.
+- **From source:** Python 3.12 or later, on Windows, macOS, or Linux. An internet connection is needed only for the initial dependency installation.
+- **Disk/network:** the Windows ZIP expands to roughly 212 MB; the app itself runs offline after installation.
+
+### Install on Windows
+
+1. Download `Path.AI-Windows-v1.0.0-beta.2.zip` from the release page.
+2. Verify the SHA-256 checksum before extracting:
+
+   ```powershell
+   Get-FileHash .\Path.AI-Windows-v1.0.0-beta.2.zip -Algorithm SHA256
+   ```
+
+   Expected hash:
+
+   ```text
+   86a079e63db832d467d9eb33a820ec08020b9379a39e12e484067d4dab2deb76
+   ```
+
+3. Extract the ZIP to a folder of your choice.
+4. Run `path_ai.exe` from the extracted folder.
+5. Because this is an unsigned beta build, Windows SmartScreen may ask for confirmation. Verify the checksum before choosing to run it.
+
+### Install on Android
+
+1. Download `path_ai.apk` from the release page.
+2. Optionally verify the checksum on a computer:
+
+   ```bash
+   sha256sum path_ai.apk
+   # Expected: 6d246fc844260717eadaf299baf30c49b327ae869437f5e20e8fbf73f508fba6
+   ```
+
+3. Allow installation from your browser or file manager when Android asks.
+4. Install and open **Path.AI**.
+
+### Verify a checksum on macOS or Linux
+
+```bash
+shasum -a 256 Path.AI-Windows-v1.0.0-beta.2.zip   # macOS
+sha256sum Path.AI-Windows-v1.0.0-beta.2.zip       # Linux
+```
+
+Compare the output with the hash in the table. Hash comparisons are case-insensitive.
+
+## Set up the environment
+
+The app itself needs no API keys or secrets. `.env.example` records the optional local-storage override; copy it to `.env` for local reference. The app reads the process environment, so export any value you actually want to use.
+
+### Windows (PowerShell)
 
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-python -m pip install -e ".[dev]"
+python -m pip install -r requirements-dev.txt
+Copy-Item .env.example .env
+```
+
+If PowerShell blocks activation, run this once in the current shell and activate again:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+```
+
+### macOS and Linux
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements-dev.txt
+cp .env.example .env
+```
+
+`requirements-dev.txt` includes the runtime dependencies plus Ruff, pytest, pytest-asyncio, pytest-cov, and coverage. For a runtime-only install, use `requirements.txt` instead.
+
+To use the optional storage override outside `flet run`, export it before launching the app. For example:
+
+```bash
+export FLET_APP_STORAGE_DATA="$HOME/pathai-data"   # macOS/Linux
+```
+
+```powershell
+$env:FLET_APP_STORAGE_DATA = "$HOME\pathai-data"   # Windows PowerShell
+```
+
+## Run from source
+
+With the virtual environment active and the repository as the working directory:
+
+```bash
 flet run main.py
 ```
 
-For browser-based local development:
+To run the same app in a browser during development:
 
-```powershell
+```bash
 flet run --web main.py
 ```
 
-On macOS/Linux, create and activate `.venv` with the platform's standard `python3.12 -m venv .venv` and activation command.
+The desktop window starts at a phone-sized default and can be resized to test the responsive layout. Under `flet run`, Flet sets `FLET_APP_STORAGE_DATA` to `.flet/storage/data` inside the repository, so development data is written to `.flet/storage/data/pathai.sqlite3`. Packaged builds use Flet's platform application-data location; see [Data and privacy](#data-and-privacy).
 
-## Development and tests
+## Run the tests
 
-```powershell
+```bash
 python -m ruff check .
-python -m pytest --cov=app --cov-branch --cov-report=term-missing --cov-fail-under=80
+python -m pytest --cov=app --cov-branch --cov-report=term-missing --cov-report=html --cov-fail-under=80
 ```
 
-The same Ruff and pytest checks run in GitHub Actions on every push and pull request. CI uses Python 3.12 and enforces the configured 80% application coverage floor.
+- The terminal shows the branch-coverage summary and missing lines.
+- The HTML coverage report is written to `htmlcov/index.html`.
+- The coverage configuration lives in `pyproject.toml`; the project floor is 80% for the `app` package.
 
-## Build a standalone Windows app
+The same Ruff and pytest checks run in GitHub Actions on every push and pull request (`.github/workflows/ci.yml`), using Python 3.12.
 
-Install the project's pinned Flet dependencies, then run:
+## Build the package
+
+The release workflow builds the published Windows and Android artifacts. The exact Windows command from `.github/workflows/release.yml` is:
+
+```powershell
+flet build windows `
+  --module-name main `
+  --project path_ai `
+  --product "Path.AI" `
+  --company "Git-Ling" `
+  --bundle-id com.gitling.pathai `
+  --build-version "$env:RELEASE_BUILD_VERSION" `
+  --build-number "$env:GITHUB_RUN_NUMBER" `
+  --python-version 3.13 `
+  --yes
+```
+
+- **Target platform:** Windows x64 (built on the `windows-latest` GitHub Actions runner).
+- **Output:** a packaged application folder under `build/windows`; the release workflow zips its contents into `Path.AI-Windows-v<version>.zip`.
+- **Local reproduction:** set `RELEASE_BUILD_VERSION` and `GITHUB_RUN_NUMBER` (for example, `1.0.0` and `1`) before running the command.
+
+The corresponding Android command is:
+
+```bash
+flet build apk \
+  --module-name main \
+  --project path_ai \
+  --product "Path.AI" \
+  --company "Git-Ling" \
+  --bundle-id com.gitling.pathai \
+  --build-version "$RELEASE_BUILD_VERSION" \
+  --build-number "$GITHUB_RUN_NUMBER" \
+  --python-version 3.13 \
+  --yes
+```
+
+- **Target platform:** Android, built on an Ubuntu GitHub Actions runner.
+- **Output:** `build/apk/*.apk` (published as `path_ai.apk`).
+
+For a local one-file Windows executable, the alternative PyInstaller-based command is:
 
 ```powershell
 python -m pip install -r requirements-pack.txt
@@ -71,32 +212,175 @@ flet pack main.py --name PathAI --product-name "Path.AI" `
   --add-data "app/data:app/data" --distpath dist --yes
 ```
 
-Flet/PyInstaller produces a standalone executable in `dist`. Verify it on a Windows machine that does not have Python installed before distributing it. Packaging, checksum, and clean-machine verification status are tracked in [the CS 3110 evidence report](docs/cs3110/test-evidence.md).
-
-## How recommendations work
-
-1. Preferences and ratings are saved to the local SQLite store as the student progresses.
-2. The matching engine selects up to three academic clusters using the bundled JSON decision-tree rules. If those rules cannot be loaded, the app uses the bundled weighted-rule fallback.
-3. Degree programs in the selected clusters are ranked by a weighted combination of cluster fit and trait or skill fit. Tuition, location, and scholarship preferences add or subtract small ranking adjustments; profile fields such as strand, grade band, and gender are not passed to the scoring engine.
-4. Results include a match percentage, rationale, badges, and the HEIs/campuses found in the bundled reference data.
-
-The percentages and rules are prototype heuristics; they are not calibrated probabilities or evidence of educational outcomes. Dataset and rubric review by qualified local advisers is still required.
+Verify any packaged build on a machine without Python before distributing it. Packaging and clean-machine status are tracked in [the CS 3110 evidence report](docs/cs3110/test-evidence.md).
 
 ## Architecture
 
-The Flet view layer calls `PathAIController`, which coordinates read-only JSON dataset access, the matching strategy, and SQLite persistence. The matching engine and repositories can be tested independently of the UI. See [the architecture guide](ARCHITECTURE.md), [the CS 3110 architecture decisions](docs/cs3110/architecture-decisions.md), and [the UML suite](docs/cs3110/uml.md).
+Path.AI uses an in-process MVVM-style separation adapted from the course's Section 5.1 architecture. Flet controls are the **View**; `PathAIController` is the **ViewModel/application boundary**; entities, repositories, and the matching engine are the **Model**.
 
-## Data, privacy, and limitations
+```mermaid
+flowchart LR
+    subgraph View["View — app/view/ and main.py"]
+        V[Welcome · Intake · Results<br/>Saved plans · Summary · About]
+    end
 
-- Intake data, saved plans, recommendations, and undo state are stored in a SQLite database under the operating system's application-data location (or Flet's configured app-data directory).
-- The current unsaved intake is automatically removed after 30 days of inactivity. Users can also clear local data in the app. Saved plans remain until cleared by the user.
-- No name, contact detail, account, or remote AI API is required. Saved-plan aliases and notes are optional and remain local.
-- Bundled JSON files provide the program, HEI, campus, skill, and scoring reference data. They are read-only at runtime.
-- The project has no documented external stakeholder validation or user-acceptance results. Program data and scoring criteria require local expert review. Recommendations must not be used as admissions, scholarship, or employment decisions.
+    subgraph ViewModel["ViewModel — app/controller/"]
+        C[PathAIController<br/>commands, queries, current intake]
+    end
 
-## State and workflow
+    subgraph Model["Model — app/model/ and app/data/"]
+        E[Domain entities]
+        D[DatasetRepository]
+        M[MatchingEngine<br/>JSON decision tree + fallback]
+        S[SQLiteStorageRepository]
+        J[(Bundled JSON<br/>reference data)]
+        DB[(Local SQLite<br/>user data)]
+    end
 
-Saved assessment plans support the states **Draft → Completed → Reviewed → Archived**. The repository enforces forward transitions; supported delete/status operations can be undone through the persisted undo history. These are app workflow states, not proof that a plan was reviewed by a real adviser.
+    V -->|user actions| C
+    C -->|state, results, feedback| V
+    C --> E
+    C --> D
+    C --> M
+    C --> S
+    M --> D
+    D --> J
+    S --> DB
+```
+
+The controller is an in-process boundary, not an HTTP service. Views do not read JSON or SQLite directly.
+
+| Folder / file | Responsibility |
+|---|---|
+| `main.py` | Composition root and Flet app shell: page setup, responsive navigation, screen routing, logging, and controller lifecycle. |
+| `app/view/` | View layer. Flet screens and controls for welcome, intake, results, saved plans, summary, and about; theme and UI helpers. |
+| `app/controller/` | ViewModel/application boundary. `PathAIController` validates user actions, exposes query methods, and coordinates the dataset, matching engine, and storage. |
+| `app/model/` | Model layer. Typed entities, read-only dataset access, matching strategies, SQLite schema/transactions, workflow states, and undo state. |
+| `app/data/` | Read-only bundled JSON: colleges, degrees, HEIs, programs, offerings, skills, and exported decision-tree rules. |
+| `app/utils/` | Framework-agnostic input validation and error-formatting helpers. |
+| `tests/` | pytest suite for the controller, model, matching, SQLite repository, workflow/undo, and validation. |
+| `training/` | Offline scripts/data used to generate and evaluate the exported decision-tree rules; not part of the runtime app. |
+| `docs/` | Course evidence, UML, traceability, dependency-license review, and screenshots. |
+| `.github/workflows/` | CI quality checks and the tag-driven Windows/Android release workflow. |
+| `requirements*.txt`, `pyproject.toml` | Pinned runtime, development, and packaging dependencies; Ruff, coverage, and Flet metadata. |
+
+For more detail, see [the architecture guide](ARCHITECTURE.md), [the architecture decisions](docs/cs3110/architecture-decisions.md), and [the UML suite](docs/cs3110/uml.md).
+
+## Data and privacy
+
+- **Database:** local SQLite only. If Flet supplies `FLET_APP_STORAGE_DATA` (it does under `flet run`, pointing to `<repo>/.flet/storage/data`), the file is `$FLET_APP_STORAGE_DATA/pathai.sqlite3`. Without that variable, the fallback is:
+  - Windows: `%APPDATA%\Path.AI\pathai.sqlite3`
+  - macOS: `~/Library/Application Support/Path.AI/pathai.sqlite3`
+  - Linux: `${XDG_DATA_HOME:-$HOME/.local/share}/path.ai/pathai.sqlite3`
+- **Log file:** `pathai.log` in the same application-data directory.
+- **No Supabase or hosted database:** there is no Supabase project, cloud region, or row-level-security (RLS) policy to summarize because the app does not use a hosted backend.
+- **Data kept:** preferences, 18 trait ratings, optional skill ratings, saved-plan aliases/notes, recommendation payloads, workflow status, timestamps, and the local undo stack.
+- **Not collected:** name, contact details, account credentials, device identifiers, or remote analytics. Profile fields such as strand, grade band, and gender are not passed to the scoring engine.
+- **Retention and clearing:** the current unsaved intake is automatically purged after 30 days of inactivity. Saved plans remain until the user deletes them or uses **Clear My Data**. There is no cloud backup, so clearing local data is permanent.
+- **Synthetic-data statement:** only synthetic or bundled reference data is used for development, tests, screenshots, and demonstrations. No real student records are included in the repository or release artifacts.
+
+The bundled program, HEI, campus, tuition, and scholarship data are reference data, not verified authoritative records. Recommendations must not be used for admissions, scholarship, or employment decisions.
+
+## Definition of Done and workflow
+
+### Definition of Done
+
+A change is done when all of the following are true:
+
+- [ ] The linked issue/acceptance criteria are satisfied, and user-visible behavior is described in the pull request.
+- [ ] `python -m ruff check .` passes with no violations.
+- [ ] `python -m pytest --cov=app --cov-branch --cov-fail-under=80` passes; coverage remains at or above the 80% floor.
+- [ ] New behavior has automated tests, and bug fixes include a regression test.
+- [ ] UI changes were checked at phone width (~390 px) and desktop width (~1280 px), with screenshots attached to the pull request.
+- [ ] No real student data, secrets, credentials, or generated local databases are committed.
+- [ ] Documentation and `CHANGELOG.md` are updated when behavior, setup, packaging, or privacy changes.
+- [ ] At least one teammate other than the author has reviewed and approved the change.
+- [ ] CI is green and all review conversations are resolved.
+- [ ] Packaging/release checks are recorded when the change affects a release artifact.
+
+### Branch naming conventions
+
+Use a short, lowercase, kebab-case description after the type prefix:
+
+| Prefix | Use |
+|---|---|
+| `feature/<slug>` | New user-facing or architectural capability (`feature/saved-plan-filters`). |
+| `fix/<slug>` | Bug or regression fix (`fix/sqlite-restore`). |
+| `ci/<slug>` | CI, release, or automation work (`ci/windows-build`). |
+| `refactor/<slug>` | Internal restructuring without behavior change. |
+| `docs/<slug>` | Documentation and evidence updates. |
+| `chore/<slug>` | Dependencies, metadata, and maintenance. |
+
+Include an issue number when one exists, for example `fix/12-sqlite-restore`. Some historical branches (such as `Issue#12`, `feat--Enhance-results-view`, and `Fix/Rubric-and-requirements`) predate this convention; new branches should follow the table above.
+
+### Pull request review rules
+
+- Do not push directly to `main`; open a pull request from a topic branch.
+- Link the relevant issue and state the change, test evidence, and any known limitations.
+- Request at least one approving review from a team member other than the author.
+- Keep CI green (Ruff, pytest, coverage) before merging. Do not merge with failing or skipped required checks.
+- Attach before/after screenshots or a short recording for UI changes.
+- Resolve all review conversations and keep the pull request focused on one change.
+- Merge only after approval, then delete the topic branch.
+- Create release tags only after the release checklist and team review are complete; tags trigger the release workflow.
+
+## Team
+
+| Member | Role | End-to-end features owned |
+|---|---|---|
+| **Kurt Rainier B. Aquino** | UI/UX and requirements engineering | Welcome and responsive app shell; three-stage intake; results presentation; saved-plans and summary views; light/dark themes; end-to-end intake → recommendation → results flow. |
+| **Jaressen Kyle Salcedo** | Data modeling and persistence | HEI/program/campus/skills reference data; relational data migration; SQLite storage, workflow states, undo, 30-day expiry, and clear-data behavior; validation and training/rule export. |
+| **Chris Jericho Francisco** | Quality and release engineering | Automated tests and coverage gates; Ruff and GitHub Actions CI; tag-driven release workflow; Windows/Android packaging; matching-engine and controller support. |
+
+These role descriptions are repository metadata. The team should confirm names, roles, and contribution evidence before academic submission.
+
+## Credits, license, and AI use disclosure
+
+### Third-party libraries and assets
+
+| Component | License |
+|---|---|
+| Python | PSF-2.0 |
+| Flet 0.86.5 | Apache-2.0 |
+| HTTPX 0.28.1 | BSD-3-Clause |
+| FastAPI 0.115.12 | MIT |
+| Starlette 0.46.2 | BSD-3-Clause |
+| SQLite (Python standard library) | Public domain |
+| pytest 9.2.0 | MIT |
+| pytest-asyncio 1.5.0 | Apache-2.0 |
+| pytest-cov 7.1.0 | MIT |
+| coverage.py 7.18.0 | Apache-2.0 |
+| Ruff 0.17.6 | MIT |
+| PyInstaller 6.22.3 | GPL-2.0-or-later with the PyInstaller exception |
+| setuptools 80.9.0 (build backend) | MIT |
+| Material Icons via Flet/Flutter | Apache-2.0 |
+
+Flet and Flutter bundle additional transitive packages and platform notices; the complete resolved dependency graph should be included in a distribution's notices/SBOM. See [the dependency license review](docs/dependency-licenses.md) for versions, caveats, and the current review scope. No external API is used at runtime, and no third-party source snippets are intentionally vendored; if any are added, record them here with their license.
+
+### Project license
+
+This project is licensed under **GNU GPL version 3.0 only** (`GPL-3.0-only`), as declared in `pyproject.toml`. The full text is in [LICENSE](LICENSE). The repository does not currently identify a project-specific copyright holder; the team must confirm ownership and attribution before publishing.
+
+### AI use disclosure
+
+| Tool | Purpose | Verification |
+|---|---|---|
+| Generative AI coding assistant (OpenCode) | Repository analysis, documentation drafting, code cleanup, and checking test/packaging commands during this development session. | AI-assisted changes were reviewed by team members; verification used Ruff, pytest, GitHub Actions CI, and manual app runs. No AI tool receives student data at runtime, and the app contains no generative-AI inference. |
+
+The app's recommendations come from bundled deterministic rules and weights, not from an LLM. The team should review and adapt this disclosure to the exact tools and format required by Section 11 before submission.
+
+## Known limitations
+
+- The demo video link is not yet recorded in this repository; the required unlisted YouTube URL still needs to be added.
+- Recommendation weights, trait prompts, and cluster rules are prototype heuristics. They have not been calibrated or validated by counselors, HEIs, or subject-matter experts.
+- Bundled program, HEI, campus, tuition, and scholarship data may be incomplete or stale; provenance and accuracy require local expert review.
+- There is no account, cloud sync, or backup. Data is local to one device and is lost if the device is lost or local data is cleared.
+- Windows clean-machine execution and Android physical-device testing are still pending. The published artifacts are unsigned beta builds.
+- Accessibility, assistive-technology, usability, and user-acceptance testing are not yet documented.
+- Self-report bias and incomplete student information can make recommendations misleading; results are exploration prompts, not predictions or high-stakes advice.
+- Reference-data updates require a new app build; there is no live data feed.
+- The screenshots show only the welcome screen, not a completed intake or saved-plan workflow.
+- Application metadata says `1.0.0`, but only pre-release `v1.0.0-beta.1` and `v1.0.0-beta.2` builds have been published.
 
 ## Project documentation
 
@@ -106,23 +390,6 @@ Saved assessment plans support the states **Draft → Completed → Reviewed →
 - [Test and evidence report](docs/cs3110/test-evidence.md)
 - [Architecture decisions](docs/cs3110/architecture-decisions.md)
 - [Dependency license review](docs/dependency-licenses.md)
+- [Architecture guide](ARCHITECTURE.md)
 - [Changelog](CHANGELOG.md)
-- [License](LICENSE) — GNU GPL version 3.0 only, as declared in project metadata.
-
-## Team
-
-| Member | Repository-stated focus |
-|---|---|
-| Kurt Rainier B. Aquino | UI/UX, responsive Flet views, intake, and requirements engineering |
-| Jaressen Kyle Salcedo | Data modeling, relational reference data, SQLite persistence, and validation |
-| Chris Jericho Francisco | Matching engine, testing, CI, and release engineering |
-
-These role descriptions are repository metadata and should be confirmed by the team before academic submission.
-
-## Credits and AI-use disclosure
-
-The project is authored by Team Git-Ling. It uses Python, Flet, SQLite, pytest, Ruff, and their transitive dependencies; see the dependency manifests and license metadata for versions and license identifiers. Generative AI assistance was used during repository analysis, documentation drafting, code cleanup, and test/packaging verification in this development session. The team should review, validate, and disclose tool use in the format required by the course.
-
-## Release status
-
-Version `1.0.0` is currently the local application version. No GitHub Release or public `v1.0.0` tag has been created. Do not treat this repository state as a published release until the team has reviewed the branch and its release evidence.
+- [License](LICENSE)
