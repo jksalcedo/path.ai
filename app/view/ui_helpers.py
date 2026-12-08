@@ -1,63 +1,25 @@
-from __future__ import annotations
-
 """Accessibility, input sanitization, dialog, and SRS-traceable feedback helpers (View layer)."""
 
+from __future__ import annotations
+
 import inspect
-import re
+
 try:
     import flet as ft
 except ModuleNotFoundError:  # pragma: no cover - headless CI test collection
     ft = None  # type: ignore[assignment]
 
 from app.utils.validators import format_srs_error, validate_safe_text
-"""Accessibility, input sanitization, dialog, and SRS-traceable feedback helpers (View layer)."""
 
-_DISALLOWED_PATTERN = re.compile(r"(--|;|<|>|\x00)")
-
-
-def format_srs_error(error_code: str, message: str) -> str:
-    """Format validation or security feedback with its traceable SRS error code."""
-    return f"[{error_code}] {message}"
-
-
-def validate_safe_text(
-    raw_value: str,
-    field_label: str,
-    *,
-    required: bool = True,
-    max_length: int = 80,
-) -> tuple[bool, str, str]:
-    """Validate and sanitize text inputs against empty, oversized, or injection payloads.
-
-    Returns:
-        (is_valid, cleaned_value_or_error_code, user_message)
-    """
-    cleaned = (raw_value or "").strip()
-    if required and not cleaned:
-        return (
-            False,
-            "ERR-VAL-001",
-            format_srs_error("ERR-VAL-001", f"{field_label} is required."),
-        )
-    if len(cleaned) > max_length:
-        return (
-            False,
-            "ERR-VAL-002",
-            format_srs_error(
-                "ERR-VAL-002",
-                f"{field_label} must be {max_length} characters or fewer.",
-            ),
-        )
-    if _DISALLOWED_PATTERN.search(cleaned):
-        return (
-            False,
-            "ERR-SEC-002",
-            format_srs_error(
-                "ERR-SEC-002",
-                f"Blocked disallowed characters in {field_label} (security policy REQ-SEC-002).",
-            ),
-        )
-    return True, cleaned, ""
+__all__ = [
+    "format_srs_error",
+    "validate_safe_text",
+    "show_feedback_snack",
+    "open_modal_dialog",
+    "close_modal_dialog",
+    "wrap_accessible",
+    "build_shared_metrics_strip",
+]
 
 
 def show_feedback_snack(
@@ -119,6 +81,7 @@ def wrap_accessible(control: ft.Control, label: str, *, is_button: bool = True) 
         button=is_button,
         content=control,
     )
+
 
 def build_shared_metrics_strip(page: ft.Page, controller) -> ft.Container:
     """Live status strip displaying derived ViewModel metrics across views (ST1, ST5)."""

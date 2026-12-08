@@ -3,11 +3,11 @@
 import logging
 import os
 from pathlib import Path
-import tempfile
 
 import flet as ft
 
 from app.controller.pathai_controller import PathAIController
+from app.model.storage_repository import get_user_db_path
 from app.view.about_view import build_about_view
 from app.view.app_info import APP_NAME, APP_TAGLINE, APP_VERSION
 from app.view.intake_view import build_intake_view
@@ -19,28 +19,12 @@ from app.view.ui_helpers import show_feedback_snack
 from app.view.welcome_view import build_welcome_view
 
 DESKTOP_BREAKPOINT = 768
-from app.model.storage_repository import SQLiteStorageRepository
 
-
-def resolve_db_path() -> Path:
-    """Place pathai.db inside FLET_APP_STORAGE_DATA or the OS user data directory (R5)."""
-    storage_dir = os.getenv("FLET_APP_STORAGE_DATA")
-    if storage_dir:
-        base = Path(storage_dir)
-    elif os.name == "nt" and os.getenv("APPDATA"):
-        base = Path(os.environ["APPDATA"]) / "PathAI"
-    else:
-        base = Path.home() / ".local" / "share" / "pathai"
-    base.mkdir(parents=True, exist_ok=True)
-    return base / "pathai.db"
 
 def configure_file_logging() -> logging.Logger:
     """Configure file logging inside the user/app data directory (never beside source code)."""
     storage_dir = os.getenv("FLET_APP_STORAGE_DATA")
-    if storage_dir:
-        log_dir = Path(storage_dir)
-    else:
-        log_dir = Path(tempfile.gettempdir()) / "pathai_logs"
+    log_dir = Path(storage_dir) if storage_dir else get_user_db_path().parent
 
     log_dir.mkdir(parents=True, exist_ok=True)
     log_file = log_dir / "pathai.log"
@@ -73,7 +57,7 @@ async def main(page: ft.Page):
         page.window_width = 430
         page.window_height = 820
 
-    controller = PathAIController(SQLiteStorageRepository(resolve_db_path()))
+    controller = PathAIController()
     await controller.initialize()
 
     active_screen = {"name": "welcome", "index": 0, "results": []}

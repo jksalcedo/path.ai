@@ -1,6 +1,7 @@
 """Computed assessment, workflow, and academic cluster affinity summary view (DataTable)."""
 
 import inspect
+
 import flet as ft
 
 from app.view.saved_plans_view import WORKFLOW_STATES, _get_fallback_bucket

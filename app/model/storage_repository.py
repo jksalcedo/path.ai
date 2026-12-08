@@ -7,12 +7,11 @@ import sqlite3
 import sys
 import time
 import uuid
+from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Iterator, List, Optional, Union
 
 from app.model.entities import IntakeAnswers, Preferences, StudentProfile
-
 
 ASSESSMENT_STATUSES = ("Draft", "Completed", "Reviewed", "Archived")
 ASSESSMENT_TRANSITIONS = {
@@ -42,7 +41,7 @@ class SQLiteStorageRepository:
     CURRENT_ASSESSMENT_ID = "current"
     TTL_SECONDS = 30 * 24 * 60 * 60
 
-    def __init__(self, database_path: Optional[Union[str, Path]] = None):
+    def __init__(self, database_path: str | Path | None = None):
         database_path = database_path or get_user_db_path()
         self.database_path = Path(database_path)
         self.database_path.parent.mkdir(parents=True, exist_ok=True)
@@ -124,7 +123,7 @@ class SQLiteStorageRepository:
             )
 
     @staticmethod
-    def _answers_dict(answers: Union[IntakeAnswers, dict]) -> dict:
+    def _answers_dict(answers: IntakeAnswers | dict) -> dict:
         data = answers.to_dict() if isinstance(answers, IntakeAnswers) else answers
         if not isinstance(data, dict):
             raise TypeError("Assessment answers must be an IntakeAnswers instance or dict")
@@ -176,7 +175,7 @@ class SQLiteStorageRepository:
         }
 
     async def create_assessment(
-        self, answers: Union[IntakeAnswers, dict], assessment_id: Optional[str] = None
+        self, answers: IntakeAnswers | dict, assessment_id: str | None = None
     ) -> str:
         data = self._answers_dict(answers)
         assessment_id = assessment_id or str(uuid.uuid4())
@@ -192,10 +191,10 @@ class SQLiteStorageRepository:
 
     async def create_assessment_with_results(
         self,
-        answers: Union[IntakeAnswers, dict],
-        results: List[dict],
-        details: Optional[dict] = None,
-        assessment_id: Optional[str] = None,
+        answers: IntakeAnswers | dict,
+        results: list[dict],
+        details: dict | None = None,
+        assessment_id: str | None = None,
     ) -> str:
         """Create a completed assessment and its recommendations atomically.
 
@@ -252,14 +251,14 @@ class SQLiteStorageRepository:
                 )
         return assessment_id
 
-    async def get_assessment(self, assessment_id: str) -> Optional[dict]:
+    async def get_assessment(self, assessment_id: str) -> dict | None:
         with self._connect() as connection:
             row = connection.execute(
                 "SELECT * FROM assessments WHERE id = ?", (assessment_id,)
             ).fetchone()
         return self._assessment_dict(row) if row else None
 
-    async def update_assessment(self, assessment_id: str, answers: Union[IntakeAnswers, dict]) -> bool:
+    async def update_assessment(self, assessment_id: str, answers: IntakeAnswers | dict) -> bool:
         data = self._answers_dict(answers)
         now = time.time()
         with self._connect() as connection:
@@ -320,7 +319,7 @@ class SQLiteStorageRepository:
 
     async def transition_assessment_status(
         self, assessment_id: str, new_status: str
-    ) -> Optional[str]:
+    ) -> str | None:
         with self._connect() as connection:
             row = connection.execute(
                 """SELECT status FROM assessments
@@ -382,14 +381,14 @@ class SQLiteStorageRepository:
 
     async def search_assessments(
         self,
-        query: Optional[str] = None,
-        step: Optional[int] = None,
-        updated_after: Optional[float] = None,
-        updated_before: Optional[float] = None,
-        status: Optional[str] = None,
+        query: str | None = None,
+        step: int | None = None,
+        updated_after: float | None = None,
+        updated_before: float | None = None,
+        status: str | None = None,
         include_deleted: bool = False,
         limit: int = 100,
-    ) -> List[dict]:
+    ) -> list[dict]:
         clauses = [] if include_deleted else ["deleted_at IS NULL"]
         parameters = []
         if query:
@@ -433,7 +432,7 @@ class SQLiteStorageRepository:
             )
         return int(cursor.lastrowid)
 
-    async def get_saved_recommendation(self, recommendation_id: int) -> Optional[dict]:
+    async def get_saved_recommendation(self, recommendation_id: int) -> dict | None:
         with self._connect() as connection:
             row = connection.execute(
                 "SELECT * FROM saved_recommendations WHERE id = ?",
@@ -492,14 +491,14 @@ class SQLiteStorageRepository:
 
     async def search_saved_recommendations(
         self,
-        assessment_id: Optional[str] = None,
-        query: Optional[str] = None,
-        college_id: Optional[str] = None,
-        min_match_pct: Optional[int] = None,
-        max_match_pct: Optional[int] = None,
+        assessment_id: str | None = None,
+        query: str | None = None,
+        college_id: str | None = None,
+        min_match_pct: int | None = None,
+        max_match_pct: int | None = None,
         include_deleted: bool = False,
         limit: int = 100,
-    ) -> List[dict]:
+    ) -> list[dict]:
         clauses = [] if include_deleted else [
             "deleted_at IS NULL",
             "assessment_id IN (SELECT id FROM assessments WHERE deleted_at IS NULL)",
@@ -558,7 +557,7 @@ class SQLiteStorageRepository:
         assessment = await self.get_assessment(self.CURRENT_ASSESSMENT_ID)
         return assessment is not None and not assessment["deleted"]
 
-    async def save_answers(self, answers: Union[IntakeAnswers, dict]) -> None:
+    async def save_answers(self, answers: IntakeAnswers | dict) -> None:
         data = self._answers_dict(answers)
         now = time.time()
         with self._connect() as connection:
@@ -583,7 +582,7 @@ class SQLiteStorageRepository:
                 ),
             )
 
-    async def load_answers(self) -> Optional[IntakeAnswers]:
+    async def load_answers(self) -> IntakeAnswers | None:
         assessment = await self.get_assessment(self.CURRENT_ASSESSMENT_ID)
         if assessment is None or assessment["deleted"]:
             return None
@@ -605,7 +604,7 @@ class SQLiteStorageRepository:
 
         return IntakeAnswers.from_dict(data)
 
-    async def save_results(self, payloads: List[dict]) -> None:
+    async def save_results(self, payloads: list[dict]) -> None:
         now = time.time()
         with self._connect() as connection:
             # Recommendations are owned by the current assessment; make sure
@@ -643,7 +642,7 @@ class SQLiteStorageRepository:
                     (self.CURRENT_ASSESSMENT_ID, json.dumps(payload), *columns, now, now),
                 )
 
-    async def load_results(self) -> List[dict]:
+    async def load_results(self) -> list[dict]:
         with self._connect() as connection:
             rows = connection.execute(
                 """SELECT payload_json FROM saved_recommendations
@@ -697,7 +696,7 @@ class SQLiteStorageRepository:
             },
         }
 
-    async def load_undo_stack(self) -> List[dict]:
+    async def load_undo_stack(self) -> list[dict]:
         with self._connect() as connection:
             rows = connection.execute(
                 "SELECT id, undo_stack_json FROM assessments WHERE undo_stack_json != '[]'"
@@ -708,7 +707,7 @@ class SQLiteStorageRepository:
                 actions.append({**action, "_owner_assessment_id": row["id"]})
         return sorted(actions, key=lambda action: action["timestamp"])
 
-    async def undo_last_action(self) -> Optional[dict]:
+    async def undo_last_action(self) -> dict | None:
         with self._connect() as connection:
             rows = connection.execute(
                 "SELECT id, undo_stack_json FROM assessments WHERE undo_stack_json != '[]'"

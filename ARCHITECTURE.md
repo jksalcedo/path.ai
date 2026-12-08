@@ -1,124 +1,77 @@
-# Path.AI — Developer Guide
+# Path.AI Architecture Guide
 
-## 1. Project Overview
+## Context and runtime
 
-Path.AI is an *offline, on-device degree recommendation app* for graduating senior high school students in Camarines Sur.
+Path.AI is a local Flet application. The Flet UI runs in-process and calls the controller directly; there is no HTTP API, application server, account service, cloud database, or runtime AI service. `main.py` configures the app shell, navigation, theme, logging, and controller lifecycle.
 
-- *Framework:* Python + Flet 1.1.2
-- *Platforms:* Android (APK) and Windows
-- *Architecture:* MVC
-- *Runtime:* Fully offline; no server or user accounts.
-- *Data:* Embedded JSON datasets and local device storage.
+## Component view
 
-## 2. Frontend Architecture
-
-The frontend must communicate with the application exclusively through PathAIController.
-
-mermaid
-flowchart TD
-    V[Flet UI / View] --> C[PathAIController]
-    C --> R[Repositories]
+```mermaid
+flowchart LR
+    U[Student] --> V[Flet views]
+    V --> C[PathAIController]
+    C --> D[DatasetRepository]
+    D --> J[(Bundled JSON reference data)]
     C --> M[MatchingEngine]
-    C --> DB[(SQLite database)]
+    M --> R[RuleBasedEngine or JsonDecisionTreeEngine]
+    M --> D
+    C --> S[SQLiteStorageRepository]
+    S --> DB[(Local SQLite database)]
+```
 
-*Frontend responsibilities:*
-- Build screens, navigation, and UI components.
-- Collect and validate user inputs.
-- Call controller methods to save answers and retrieve data.
-- Display recommendations and associated institutions and campuses.
-- Persist user data through the model's SQLite repository.
+### Responsibilities
 
-*Important:* Do not directly import or access Model components. All application data must go through the controller.
-
-## 3. Main User Flow
-
-The application has three intake stages:
-
-| Stage | User Inputs | Frontend Requirements |
-|---|---|---|
-| 1. Preferences & Profile | Tuition preference, location, relocation, scholarship, SHS strand, grade band, gender | Collect and save user information |
-| 2. Traits | Six traits rated 1–5 | Display trait questions and show the top 3 recommended academic clusters |
-| 3. Skills | Skills related to recommended clusters, rated 1–5 | Dynamically display relevant skills (maximum 12 items) |
-
-*Navigation flow:*
-
-Preferences → Traits → Recommended Clusters → Skills → Results
-
-Save user answers immediately as they progress through the intake.
-
-## 4. Controller API
-
-Initialize the controller:
-
-controller = PathAIController()
-
-### Retrieve Data
-
-| Method | Purpose |
+| Component | Responsibility |
 |---|---|
-| trait_catalog() | Get available trait questions |
-| college_catalog() | Get academic clusters |
-| top_colleges(k) | Get the highest-ranked clusters |
-| skill_catalog(college_ids, k) | Get skills for selected clusters |
-| locations() | Get available municipalities |
-| answers() | Retrieve saved answers |
-| last_results() | Retrieve previous recommendations |
-| has_saved() | Check whether saved data exists |
+| `main.py` and `app/view/` | Build responsive navigation and screens; present intake, recommendations, saved plans, summaries, and app information. |
+| `app/controller/pathai_controller.py` | Application boundary between views, reference data, matching, and persistence; validates and coordinates user actions. |
+| `app/model/dataset_repository.py` | Load bundled JSON and expose HEIs, degrees, clusters, skills, locations, and offerings as model entities. |
+| `app/model/matching_engine.py` | Abstract matching strategy, weighted scoring and ranking, preference adjustments, and rationale generation. |
+| `app/model/storage_repository.py` | SQLite schema, transactions, CRUD, workflow state, expiry, summaries, and undo history. |
+| `app/model/entities.py` | Typed domain objects for preferences, profiles, traits, skills, HEIs, degrees, and recommendations. |
+| `app/data/*.json` | Read-only bundled reference data and exported decision-tree rules. |
 
-### Save or Submit Data
+## Request and persistence flow
 
-| Method | Purpose |
-|---|---|
-| set_preferences(**kw) | Save user preferences |
-| set_profile(**kw) | Save student profile |
-| set_trait(key, value) | Save a trait rating (1–5) |
-| set_skill(key, value) | Save a skill rating (1–5) |
-| set_step(n) | Save current intake step |
-| submit() | Generate and return recommendations |
-| clear_my_data() | Delete all locally stored user data |
+```mermaid
+sequenceDiagram
+    actor Student
+    participant View as Flet view
+    participant Controller as PathAIController
+    participant Store as SQLiteStorageRepository
+    participant Data as DatasetRepository
+    participant Engine as MatchingEngine
+    Student->>View: Enter preferences and ratings
+    View->>Controller: Set a value
+    Controller->>Store: Persist current intake
+    Student->>View: Request recommendations
+    View->>Controller: submit()
+    Controller->>Engine: traits, preferences, skills
+    Engine->>Data: read clusters, degrees, offerings, HEIs
+    Engine-->>Controller: ranked recommendations
+    Controller->>Store: Save current answers and results
+    Controller-->>View: recommendation payloads
+    View-->>Student: Results with fit, rationale, and offerings
+```
 
-All setters persist changes immediately.
+## Matching strategy
 
-## 5. Recommendation Results
+Stage A ranks academic clusters either with the bundled JSON decision tree or, if that file cannot be loaded, the weighted-rule fallback. Stage B filters degrees to the selected clusters, computes skill fit when relevant skill ratings exist (otherwise trait fit), and combines it with cluster fit. Preference bonuses are soft ranking adjustments; they do not hard-filter offerings. The displayed match percentage is based on the unadjusted base fit, while ranking uses the preference-adjusted score.
 
-submit() returns a list of recommendation objects.
+Student profile fields (including strand, grade band, and gender) are deliberately not passed to the matching engine. The model rules and weights are prototype data and have not been independently validated.
 
-Each result contains:
+## State and data boundaries
 
-| Field | Description |
-|---|---|
-| degree | Degree ID, name, and academic cluster |
-| college | Academic cluster information |
-| match_pct | Match percentage |
-| rank_score | Internal ranking score |
-| fit_basis | Whether matching used traits or skills |
-| badges | Relevant preference indicators |
-| rationale | Explanation of the recommendation |
-| offerings | Institutions and campuses offering the degree |
+- The current intake, saved assessments, recommendation payloads, and undo state are stored in SQLite at the platform application-data location; `FLET_APP_STORAGE_DATA` overrides that path when configured.
+- The current intake is purged after 30 days without activity. Saved assessment plans are not subject to that current-intake expiry; Clear My Data removes local records.
+- The JSON reference datasets are loaded at startup and are not modified by the app.
+- The data model is local-first. The application has no user account or network service in its regular workflow.
 
-*Frontend requirements:*
-- Display the top 3 recommended degree programs.
-- Show match percentages and explanations.
-- Display associated institutions, municipalities, and campuses.
-- Show relevant badges such as tuition-free options and preferred locations.
-- Clearly distinguish institutions and their individual campuses.
+## Quality attributes and constraints
 
-## 6. Local Storage
+- **Privacy:** scoring receives traits, preferences, and optional skills, not profile identifiers.
+- **Portability:** Flet targets desktop and mobile layouts; CI currently validates Python 3.12 on Ubuntu and local evidence includes Windows.
+- **Testability:** matching and repository logic are separated from the UI; automated tests cover application/model/storage behavior.
+- **Release limitation:** Windows one-file packaging and clean-machine execution are separate release checks and must not be inferred from source tests.
 
-User data is stored in a SQLite database under the operating system's
-application-data directory. Flet's `FLET_APP_STORAGE_DATA` directory is used
-when available; otherwise the repository selects the platform-appropriate
-user-data directory. The database stores intake answers, saved assessments,
-recommendations, and undo history.
-
-The current intake assessment is removed after 30 days of inactivity. Saved
-plans remain on the device until the user selects Clear My Data.
-
-## 7. Development Constraints
-
-- *Offline-first:* No runtime network requests or external APIs.
-- *Privacy:* Student profile information (strand, grade band, gender) must never be used for recommendation scoring.
-- *Controller-only access:* Never access Model components directly from the UI.
-- *Read-only datasets:* Embedded reference JSON files must not be modified at runtime.
-- *Cross-platform:* UI must work on Android and Windows.
-- *Android compatibility:* Avoid native scientific computing dependencies.
+The CS 3110 diagrams, decisions, requirements mapping, and evidence are collected under [`docs/cs3110/`](docs/cs3110/).

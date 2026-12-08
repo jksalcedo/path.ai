@@ -1,6 +1,7 @@
 """Welcome, privacy notice, and session resume/clear view."""
 
 import inspect
+
 import flet as ft
 
 from app.view.theme import is_dark, palette
