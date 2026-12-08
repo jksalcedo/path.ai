@@ -5,6 +5,7 @@ Layer 3: Adaptive Follow-up Questions scoped to top clusters (<=12 items, questi
 """
 
 import inspect
+
 import flet as ft
 
 from app.view.intake_questions import LAYER2_TRAIT_QUESTIONS, resolve_skill_prompt

@@ -11,7 +11,6 @@ from __future__ import annotations
 import json
 from abc import ABC, abstractmethod
 from pathlib import Path
-from typing import Dict, List, Optional
 
 from app.model.dataset_repository import DatasetRepository
 from app.model.entities import (
@@ -30,7 +29,7 @@ class MatchingEngine(ABC):
         self._ds = dataset
 
     @abstractmethod
-    def cluster_scores(self, traits: dict) -> Dict[str, float]:
+    def cluster_scores(self, traits: dict) -> dict[str, float]:
         """Return {college_id: score} for all 13 clusters. Scores in [0, 1]."""
         ...
 
@@ -52,10 +51,10 @@ class MatchingEngine(ABC):
         self,
         traits: TraitProfile,
         prefs: Preferences,
-        skills: Optional[SkillProfile] = None,
+        skills: SkillProfile | None = None,
         top_n: int = 3,
         college_k: int = 3,
-    ) -> List[Recommendation]:
+    ) -> list[Recommendation]:
         # ---- Stage A: cluster gating ----
         scores = self.cluster_scores(traits.values)
         top_ids = set(
@@ -63,7 +62,7 @@ class MatchingEngine(ABC):
         )
 
         # ---- Stage B: degree ranking within gated clusters ----
-        results: List[Recommendation] = []
+        results: list[Recommendation] = []
         for degree in self._ds.degrees():
             if degree.college_id not in top_ids:
                 continue
@@ -140,7 +139,7 @@ class MatchingEngine(ABC):
 class RuleBasedEngine(MatchingEngine):
     """Cluster scores from normalized weighted dot-product against CHED rubric."""
 
-    def cluster_scores(self, traits: dict) -> Dict[str, float]:
+    def cluster_scores(self, traits: dict) -> dict[str, float]:
         return {
             college.id: self._fit(traits, college.trait_weights)
             for college in self._ds.colleges()
@@ -158,7 +157,7 @@ class JsonDecisionTreeEngine(MatchingEngine):
     so Stage B never KeyErrors.
     """
 
-    def __init__(self, dataset: DatasetRepository, rules_path: Optional[str] = None):
+    def __init__(self, dataset: DatasetRepository, rules_path: str | None = None):
         super().__init__(dataset)
         path = (
             Path(rules_path)
@@ -166,10 +165,10 @@ class JsonDecisionTreeEngine(MatchingEngine):
             else Path(__file__).resolve().parent.parent / "data" / "model_rules.json"
         )
         rules = json.loads(path.read_text(encoding="utf-8"))
-        self._nodes: Dict[int, dict] = {n["id"]: n for n in rules["nodes"]}
+        self._nodes: dict[int, dict] = {n["id"]: n for n in rules["nodes"]}
         self._root: int = rules.get("root", 0)
 
-    def cluster_scores(self, traits: dict) -> Dict[str, float]:
+    def cluster_scores(self, traits: dict) -> dict[str, float]:
         node = self._nodes[self._root]
         while not node.get("leaf"):
             value = traits.get(node["feature"], 3)

@@ -1,7 +1,8 @@
 """Saved assessments and program shortlists view (CRUD, search/filter, workflow, undo)."""
 
-from datetime import datetime
 import inspect
+from datetime import datetime
+
 import flet as ft
 
 from app.view.theme import is_dark, palette
@@ -240,10 +241,20 @@ async def build_saved_plans_view(
 
     async def perform_undo(e=None):
         if hasattr(controller, "undo_last_action"):
-            await _call_maybe_async(controller.undo_last_action)
+            result = await _call_maybe_async(controller.undo_last_action)
+            if isinstance(result, tuple) and len(result) == 2:
+                succeeded, message = result
+            else:
+                succeeded = bool(result)
+                message = "Last action undone and restored."
+            if not succeeded:
+                has_undo_available["value"] = False
+                await refresh_list()
+                show_feedback_snack(page, message or "Nothing to undo.")
+                return
             has_undo_available["value"] = False
             await refresh_list()
-            show_feedback_snack(page, "Last action undone and restored.")
+            show_feedback_snack(page, message)
             return
 
         bucket = _get_fallback_bucket(controller)

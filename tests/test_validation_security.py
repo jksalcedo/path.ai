@@ -1,6 +1,6 @@
 import pytest
 
-from app.model.entities import SkillProfile, TRAIT_KEYS, TraitProfile
+from app.model.entities import TRAIT_KEYS, SkillProfile, TraitProfile
 from app.utils.validators import validate_safe_text
 
 

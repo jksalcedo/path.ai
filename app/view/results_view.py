@@ -1,7 +1,8 @@
 """Recommendation results view displaying top-3 degree matches, unique program details modal, and campus offerings."""
 
-from datetime import datetime
 import inspect
+from datetime import datetime
+
 import flet as ft
 
 from app.view.program_details_catalog import resolve_program_profile

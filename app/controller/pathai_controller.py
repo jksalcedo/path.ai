@@ -1,9 +1,9 @@
 """PathAIController — the internal API the Flet View layer calls.
-In-process, offline, no HTTP"""
+In-process, offline, no HTTP.
+"""
 from __future__ import annotations
 
 from datetime import datetime
-from typing import List, Optional
 
 from app.model.dataset_repository import DatasetRepository
 from app.model.entities import TRAIT_INFO, IntakeAnswers
@@ -12,20 +12,16 @@ from app.model.matching_engine import (
     MatchingEngine,
     RuleBasedEngine,
 )
-from app.model.storage_repository import (
-    ASSESSMENT_STATUSES,
-    ASSESSMENT_TRANSITIONS,
-    SQLiteStorageRepository,
-    get_user_db_path,
-)
+from app.model.storage_repository import SQLiteStorageRepository, get_user_db_path
 
 WORKFLOW_STATES = ("Draft", "Completed", "Reviewed", "Archived")
+
 
 class PathAIController:
     def __init__(
         self,
-        repository: Optional[SQLiteStorageRepository] = None,
-        data_dir: Optional[str] = None,
+        repository: SQLiteStorageRepository | None = None,
+        data_dir: str | None = None,
     ):
         self._storage = repository or SQLiteStorageRepository(get_user_db_path())
         self._dataset = DatasetRepository(data_dir)
@@ -36,7 +32,7 @@ class PathAIController:
             self._engine = RuleBasedEngine(self._dataset)
         self.auto_purged = False
         self._answers = IntakeAnswers()
-        self._undo_stack: List[dict] = []
+        self._undo_stack: list[dict] = []
 
     async def initialize(self) -> None:
         self.auto_purged = await self._storage.purge_if_expired()
@@ -45,13 +41,16 @@ class PathAIController:
         self._undo_stack = await self._storage.load_undo_stack()
 
     # queries
-    def trait_catalog(self) -> List[dict]:
-        return [{"key": k, "label": l, "hint": h} for k, (l, h) in TRAIT_INFO.items()]
+    def trait_catalog(self) -> list[dict]:
+        return [
+            {"key": key, "label": label, "hint": hint}
+            for key, (label, hint) in TRAIT_INFO.items()
+        ]
 
-    def college_catalog(self) -> List[dict]:
+    def college_catalog(self) -> list[dict]:
         return [{"id": c.id, "name": c.name} for c in self._dataset.colleges()]
 
-    def top_colleges(self, k: int = 3) -> List[dict]:
+    def top_colleges(self, k: int = 3) -> list[dict]:
         scores = self._engine.cluster_scores(self._answers.traits.values)
         ranked = sorted(scores.items(), key=lambda item: item[1], reverse=True)[:k]
         result = []
@@ -68,7 +67,7 @@ class PathAIController:
             )
         return result
 
-    def skill_catalog(self, college_ids: Optional[List[str]] = None) -> List[dict]:
+    def skill_catalog(self, college_ids: list[str] | None = None) -> list[dict]:
         ids = college_ids or [c["id"] for c in self.top_colleges()]
         return [{"key": s.id, "label": s.label, "hint": s.hint, "college_id": s.college_id}
                 for s in self._dataset.skills_for(ids)]
@@ -79,7 +78,7 @@ class PathAIController:
         self._answers.skills.set(key, value)
         await self._persist()
 
-    def locations(self) -> List[str]:
+    def locations(self) -> list[str]:
         return self._dataset.locations()
 
     async def has_saved(self) -> bool:
@@ -88,16 +87,12 @@ class PathAIController:
     def answers(self) -> dict:
         return self._answers.to_dict()
 
-    async def last_results(self) -> List[dict]:
+    async def last_results(self) -> list[dict]:
         return await self._storage.load_results()
 
-    @property
-    def summary_metrics(self) -> dict:
-        return self._storage.get_summary_metrics()
-
     async def list_assessments(
-        self, query: Optional[str] = None, status: Optional[str] = None
-    ) -> List[dict]:
+        self, query: str | None = None, status: str | None = None
+    ) -> list[dict]:
         assessments = await self._storage.search_assessments(
             query=query,
             status=status,
@@ -149,35 +144,8 @@ class PathAIController:
             )
         return records
 
-    async def create_assessment(
-        self,
-        student_alias: str,
-        preferred_municipality: str,
-        prefers_tuition_free: bool,
-        notes: str,
-    ) -> str:
-        assessment_id = await self._storage.create_assessment(IntakeAnswers())
-        await self._storage.update_assessment_details(
-            assessment_id,
-            {
-                "student_alias": student_alias,
-                "preferred_municipality": preferred_municipality or "Any",
-                "prefers_tuition_free": bool(prefers_tuition_free),
-                "notes": notes,
-            },
-        )
-        return assessment_id
-
-    async def update_assessment(
-        self, assessment_id: str, student_alias: str, notes: str
-    ) -> bool:
-        return await self._storage.update_assessment_details(
-            assessment_id,
-            {"student_alias": student_alias, "notes": notes},
-        )
-
     async def save_assessment_with_results(
-        self, student_alias: str, notes: str, results: List[dict]
+        self, student_alias: str, notes: str, results: list[dict]
     ) -> str:
         preferences = self._answers.preferences
         assessment_id = await self._storage.create_assessment_with_results(
@@ -192,42 +160,6 @@ class PathAIController:
         )
         self._undo_stack = await self._storage.load_undo_stack()
         return assessment_id
-
-    async def transition_assessment_status(
-        self, assessment_id: str, target_status: str
-    ) -> tuple[bool, str]:
-        assessment = await self._storage.get_assessment(assessment_id)
-        if assessment is None or assessment["deleted"]:
-            return False, f"Assessment not found: {assessment_id}"
-        current_status = assessment["status"]
-        allowed_status = ASSESSMENT_TRANSITIONS.get(current_status)
-        if target_status not in ASSESSMENT_STATUSES or target_status != allowed_status:
-            return (
-                False,
-                "[ERR-WF-001] Invalid transition "
-                f"from {current_status} to {target_status}; "
-                f"expected {allowed_status or 'no further status'}.",
-            )
-        await self._storage.transition_assessment_status(assessment_id, target_status)
-        self._undo_stack = await self._storage.load_undo_stack()
-        return True, f"Updated status from {current_status} to {target_status}."
-
-    async def delete_assessment(self, assessment_id: str) -> bool:
-        deleted = await self._storage.soft_delete_assessment(assessment_id)
-        if deleted:
-            self._undo_stack = await self._storage.load_undo_stack()
-        return deleted
-
-    async def delete_shortlist_item(self, recommendation_id: int) -> bool:
-        deleted = await self._storage.soft_delete_saved_recommendation(recommendation_id)
-        if deleted:
-            self._undo_stack = await self._storage.load_undo_stack()
-        return deleted
-
-    async def undo_last_action(self) -> bool:
-        action = await self._storage.undo_last_action()
-        self._undo_stack = await self._storage.load_undo_stack()
-        return action is not None
 
     # commands (each persists immediately)
     async def set_trait(self, key: str, value: int) -> None:
@@ -258,7 +190,7 @@ class PathAIController:
         self._answers.step = max(1, min(3, int(step)))
         await self._persist()
 
-    async def submit(self) -> List[dict]:
+    async def submit(self) -> list[dict]:
         # Privacy by construction: only traits + preferences reach the engine.
         recs = self._engine.recommend(
             self._answers.traits,
@@ -276,54 +208,22 @@ class PathAIController:
 
     async def _persist(self) -> None:
         await self._storage.save_answers(self._answers)
-    async def _refresh_metrics_cache(self) -> None:
-        """Recompute derived summary metrics dynamically from SQLite records and intake state (ST5)."""
-        plans = await self.list_assessments()
-        status_counts = {state: 0 for state in WORKFLOW_STATES}
-        total_shortlisted = 0
-        for plan in plans:
-            status = plan.get("status", "Draft")
-            if status in status_counts:
-                status_counts[status] += 1
-            total_shortlisted += len(plan.get("items", []))
-
-        saved = self.answers()
-        rated_traits = len(saved.get("traits", {}).get("values", {}))
-        rated_skills = len(saved.get("skills", {}).get("values", {}))
-        total_traits = len(list(self.trait_catalog()))
-
-        top = self.top_colleges()
-        top_cluster_name = top[0]["name"] if top else "Not yet rated"
-        top_cluster_pct = int(top[0].get("fit_pct", 0)) if top else 0
-
-        self._metrics_cache = {
-            "total_plans": len(plans),
-            "status_counts": status_counts,
-            "total_shortlisted": total_shortlisted,
-            "rated_traits": rated_traits,
-            "total_traits": total_traits,
-            "rated_skills": rated_skills,
-            "top_cluster_name": top_cluster_name,
-            "top_cluster_pct": top_cluster_pct,
-        }
 
     @property
     def summary_metrics(self) -> dict:
-        """Derived state exposed to multiple views without duplicating stored totals (ST1, ST5)."""
-        if not hasattr(self, "_metrics_cache"):
-            self._metrics_cache = {
-                "total_plans": 0,
-                "status_counts": {state: 0 for state in WORKFLOW_STATES},
-                "total_shortlisted": 0,
-                "rated_traits": 0,
-                "total_traits": len(list(self.trait_catalog())),
-                "rated_skills": 0,
-                "top_cluster_name": "Not yet rated",
-                "top_cluster_pct": 0,
-            }
+        """Return derived metrics from persisted records and the current intake."""
+        metrics = self._storage.get_summary_metrics()
+        saved = self.answers()
+        top = self.top_colleges()
         return {
-            **self._metrics_cache,
-            "status_counts": dict(self._metrics_cache["status_counts"]),
+            "total_plans": metrics["total_assessments"],
+            "status_counts": dict(metrics["status_counts"]),
+            "total_shortlisted": metrics["total_recommendations"],
+            "rated_traits": len(saved.get("traits", {}).get("values", {})),
+            "total_traits": len(self.trait_catalog()),
+            "rated_skills": len(saved.get("skills", {}).get("values", {})),
+            "top_cluster_name": top[0]["name"] if top else "Not yet rated",
+            "top_cluster_pct": int(top[0].get("fit_pct", 0)) if top else 0,
         }
 
     async def create_assessment(
@@ -334,8 +234,6 @@ class PathAIController:
         notes: str = "",
     ):
         """Create a new Draft assessment plan in SQLite and refresh derived metrics."""
-        from app.model.entities import IntakeAnswers
-
         intake = IntakeAnswers()
         intake.preferences.location = None if preferred_municipality == "Any" else preferred_municipality
         intake.preferences.prefers_tuition_free = bool(prefers_tuition_free)
@@ -350,7 +248,6 @@ class PathAIController:
                 "notes": notes,
             },
         )
-        await self._refresh_metrics_cache()
         return assessment_id
 
     async def update_assessment(
@@ -364,19 +261,16 @@ class PathAIController:
             assessment_id,
             {"student_alias": student_alias, "notes": notes},
         )
-        await self._refresh_metrics_cache()
         return bool(updated)
 
     async def delete_assessment(self, assessment_id) -> bool:
         """Soft-delete an assessment in SQLite so Undo can restore it (ST3)."""
         deleted = await self._storage.soft_delete_assessment(assessment_id)
-        await self._refresh_metrics_cache()
         return bool(deleted)
 
     async def delete_shortlist_item(self, recommendation_id) -> bool:
         """Soft-delete a saved program recommendation in SQLite so Undo can restore it (ST3)."""
         deleted = await self._storage.soft_delete_saved_recommendation(recommendation_id)
-        await self._refresh_metrics_cache()
         return bool(deleted)
 
     async def transition_assessment_status(
@@ -390,7 +284,6 @@ class PathAIController:
                 assessment_id,
                 target_status,
             )
-            await self._refresh_metrics_cache()
             return True, f"Updated status from {previous} to {target_status}."
         except ValueError as exc:
             return False, str(exc)
@@ -398,7 +291,6 @@ class PathAIController:
     async def undo_last_action(self) -> tuple[bool, str]:
         """Undo the most recent SQLite delete or status transition (ST3)."""
         action = await self._storage.undo_last_action()
-        await self._refresh_metrics_cache()
         if not action:
             return False, "Nothing to undo."
         action_type = action.get("type", "")

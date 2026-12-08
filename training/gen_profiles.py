@@ -8,12 +8,15 @@ keeps every cluster represented.
 
 Run: python training/gen_profiles.py
 """
-import csv, json, random
-from pathlib import Path
+import csv
+import json
+import random
 from collections import Counter
+from pathlib import Path
 
 DATA = Path("app/data")
-OUT = Path("training/data"); OUT.mkdir(parents=True, exist_ok=True)
+OUT = Path("training/data")
+OUT.mkdir(parents=True, exist_ok=True)
 TRAITS = ["analytical", "creative", "technical", "people", "organizational", "entrepreneurial"]
 colleges = json.loads((DATA / "colleges.json").read_text(encoding="utf-8"))["colleges"]
 
