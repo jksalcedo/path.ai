@@ -16,6 +16,7 @@ from app.model.storage_repository import SQLiteStorageRepository, get_user_db_pa
 
 WORKFLOW_STATES = ("Draft", "Completed", "Reviewed", "Archived")
 
+WORKFLOW_STATES = ("Draft", "Completed", "Reviewed", "Archived")
 
 class PathAIController:
     def __init__(
