@@ -3,8 +3,6 @@
 import inspect
 from datetime import datetime
 
-from datetime import datetime
-import inspect
 import flet as ft
 
 from app.view.program_details_catalog import resolve_program_profile
@@ -336,49 +334,6 @@ def build_results_view(
             for off in raw_offerings
             if not off.get("requires_tuition", off.get("hei", off).get("requires_tuition", True))
         )
-        open_modal_dialog(page, details_dialog)
-
-    # ------------------------------------------------------------------
-    # Filter Bar & Card Grid Renderer
-    # ------------------------------------------------------------------
-    def build_filter_bar() -> ft.Row:
-        options = [
-            ("all", "All Campuses"),
-            ("tuition_free", "Tuition-Free (RA 10931)"),
-            ("scholarships", "Scholarships"),
-        ]
-        pills: list[ft.Control] = []
-        for key, label in options:
-            selected = active_filter["value"] == key
-            bg = ft.Colors.BLUE_700 if selected else colors["card_subtle"]
-            fg = ft.Colors.WHITE if selected else colors["muted_text"]
-            border_c = ft.Colors.BLUE_700 if selected else colors["card_border"]
-
-            def make_filter_handler(chosen_key: str):
-                def on_pick(e):
-                    if active_filter["value"] != chosen_key:
-                        active_filter["value"] = chosen_key
-                        render_results()
-
-                return on_pick
-
-            pills.append(
-                ft.Container(
-                    padding=ft.Padding.symmetric(horizontal=10, vertical=6),
-                    border_radius=16,
-                    bgcolor=bg,
-                    border=ft.Border.all(1, border_c),
-                    ink=True,
-                    on_click=make_filter_handler(key),
-                    content=ft.Text(
-                        label,
-                        size=11,
-                        weight=ft.FontWeight.BOLD if selected else ft.FontWeight.W_600,
-                        color=fg,
-                    ),
-                )
-            )
-        return ft.Row(wrap=True, spacing=6, controls=pills)
 
         def stat_tile(label: str, value: str, sub: str, icon_name: str) -> ft.Container:
             return ft.Container(

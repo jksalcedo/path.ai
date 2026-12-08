@@ -37,30 +37,6 @@ def get_user_db_path() -> Path:
     return data_home / "path.ai" / "pathai.sqlite3"
 
 
-ASSESSMENT_STATUSES = ("Draft", "Completed", "Reviewed", "Archived")
-ASSESSMENT_TRANSITIONS = {
-    "Draft": "Completed",
-    "Completed": "Reviewed",
-    "Reviewed": "Archived",
-}
-
-
-def get_user_db_path() -> Path:
-    """Return the app database path, honoring Flet's platform storage location."""
-    storage_directory = os.environ.get("FLET_APP_STORAGE_DATA")
-    if storage_directory:
-        return Path(storage_directory) / "pathai.sqlite3"
-    if sys.platform == "win32":
-        base = Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming"))
-        return base / "Path.AI" / "pathai.sqlite3"
-    if sys.platform == "darwin":
-        return Path.home() / "Library" / "Application Support" / "Path.AI" / "pathai.sqlite3"
-    data_home = Path(
-        os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share")
-    )
-    return data_home / "path.ai" / "pathai.sqlite3"
-
-
 class SQLiteStorageRepository:
     CURRENT_ASSESSMENT_ID = "current"
     TTL_SECONDS = 30 * 24 * 60 * 60
