@@ -59,6 +59,14 @@ product = "Path.AI"
 company = "Git-Ling"
 build_number = 1
 
+# Flet 0.86.5's build template pins `jni: 1.0.0`, but current Flutter plugins
+# (jni_flutter, shared_preferences_android) generate bindings that require
+# jni >= 1.2.0, so native builds fail the compile-time JniVersionCheck. Flet
+# removed this pin upstream in 1.0.4 (flet-dev/flet#6920); override it here
+# until the app is upgraded to a Flet version whose template no longer pins it.
+[tool.flet.flutter.pubspec.dependency_overrides]
+jni = "1.2.1"
+
 [tool.setuptools]
 py-modules = ["main"]
 

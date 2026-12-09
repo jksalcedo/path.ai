@@ -8,6 +8,7 @@ This project follows a human-maintained changelog. Entries describe repository c
 
 - Android builds no longer package `flet[all]` (and therefore `flet-cli`/`watchdog`, which has no Android wheels). `flet build` installs `pyproject.toml` `[project] dependencies`, so that list now pins plain `flet==0.86.5`; desktop/CLI extras remain in `requirements.txt` for host tooling.
 - Windows builds no longer fail with `UnicodeEncodeError` when Flet's Rich output writes emoji to a cp1252 console (`--no-rich-output` plus UTF-8 stdio).
+- Native builds override `jni` to `1.2.1`, because Flet 0.86.5's build template pins `jni: 1.0.0` while current Flutter plugins generate bindings that require `jni >= 1.2.0` (fixed upstream in Flet 1.0.4, flet-dev/flet#6920).
 
 ## [1.0.0] - Unreleased
 
