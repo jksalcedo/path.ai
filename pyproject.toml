@@ -10,7 +10,11 @@ readme = "README.md"
 requires-python = ">=3.12"
 license = "GPL-3.0-only"
 dependencies = [
-    "flet[all]==0.86.5",
+    # Keep this list mobile-safe: `flet build` installs these dependencies (not
+    # requirements.txt) into the app bundle for Android/iOS, where desktop-only
+    # extras such as flet-cli (which needs `watchdog`) have no compatible wheels.
+    # Host tooling extras stay in requirements.txt.
+    "flet==0.86.5",
     "httpx==0.28.1",
     "fastapi==0.115.12",
     "starlette==0.46.2",

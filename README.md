@@ -202,6 +202,7 @@ flet build apk \
 
 - **Target platform:** Android, built on an Ubuntu GitHub Actions runner.
 - **Output:** `build/apk/*.apk` (published as `path_ai.apk`).
+- **Dependencies:** Flet packages `[project] dependencies` from `pyproject.toml`, not `requirements.txt`. Keep that list mobile-safe (plain `flet==...`, no `flet[all]`): the `all` extra pulls `flet-cli`, whose `watchdog` dependency has no Android wheels. Desktop/CLI extras stay in `requirements.txt` for host tooling.
 
 For a local one-file Windows executable, the alternative PyInstaller-based command is:
 

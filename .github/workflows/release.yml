@@ -133,12 +133,26 @@ jobs:
           fi
           set +o pipefail
           yes 2>/dev/null | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null
-      - name: Strip desktop/CLI extras for Android packaging
+      - name: Verify mobile-safe package dependencies
         shell: bash
         run: |
-          if [[ -f requirements.txt ]]; then
-            sed -i -E 's/^([[:space:]]*flet)\[[^]]+\]/\1/' requirements.txt
-          fi
+          # `flet build` packages pyproject.toml [project] dependencies, not
+          # requirements.txt. Extras like flet[all] pull flet-cli, whose
+          # `watchdog` dependency has no Android wheels, so fail early instead
+          # of failing inside the Flet packaging step.
+          python - <<'PY'
+          import tomllib
+
+          with open("pyproject.toml", "rb") as f:
+              deps = tomllib.load(f)["project"]["dependencies"]
+
+          extras = [dep for dep in deps if "[" in dep.split(";")[0]]
+          if extras:
+              raise SystemExit(
+                  "Remove extras from pyproject.toml [project] dependencies; "
+                  "they are packaged into the mobile app: " + ", ".join(extras)
+              )
+          PY
       - name: Build Android APK
         run: >-
           flet build apk
@@ -165,6 +179,11 @@ jobs:
     env:
       RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
       RELEASE_BUILD_VERSION: ${{ needs.prepare.outputs.build_version }}
+      # Windows runners default to a cp1252 code page; force UTF-8 so the Flet
+      # CLI's Rich output (which contains emoji) cannot fail with
+      # UnicodeEncodeError.
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: "utf-8"
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -189,6 +208,7 @@ jobs:
           --build-version "$env:RELEASE_BUILD_VERSION"
           --build-number "$env:GITHUB_RUN_NUMBER"
           --python-version 3.13
+          --no-rich-output
           --yes
       - name: Package Windows desktop app
         shell: pwsh
