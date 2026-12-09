@@ -14,7 +14,7 @@
 | Courses | CCCS 106 — Application Development and Emerging Technologies; CS 3110 — Software Engineering 1 |
 | Members | Kurt Rainier B. Aquino, Chris Jericho Francisco, Jaressen Kyle Salcedo |
 | Latest published pre-release | [`v1.0.0-beta.2`](https://github.com/jksalcedo/path.ai/releases/tag/v1.0.0-beta.2) (7 December 2026) |
-| Application version | `1.0.0` |
+| Application version | `1.0.1` |
 | License | GNU GPL version 3.0 only (`GPL-3.0-only`) |
 
 Path.AI helps senior high school students explore degree programs and higher education institutions (HEIs) that may suit their interests, self-reported strengths, and preferences. It combines a three-stage intake, a local recommendation engine, and a saved-plan workflow. The app is a decision-support prototype, not a validated career assessment and not a substitute for guidance from students, families, counselors, or HEIs.
