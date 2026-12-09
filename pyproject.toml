@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "path-ai"
-version = "1.0.0"
+version = "1.0.1"
 description = "Offline-first college program and HEI recommender for Camarines Sur"
 readme = "README.md"
 requires-python = ">=3.12"

@@ -2,7 +2,7 @@
 
 APP_NAME = "Path.AI"
 APP_TAGLINE = "College Program & HEI Recommender for Camarines Sur"
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.0.1"
 COURSE_INFO = "CCCS 106 — Application Development & Emerging Technologies (CS3A)"
 INSTITUTION = "College of Computer Studies, Camarines Sur Polytechnic Colleges"
 
