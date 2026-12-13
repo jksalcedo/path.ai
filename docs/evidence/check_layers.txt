@@ -1,0 +1,8 @@
+Source: annotated tag v1.0.1 (db01300e044d4a84891d0e11cb56b0783463f6c8)
+Environment: Windows, Python 3.12.7
+Checker: tools/check_layers.py from this working tree
+Command: python tools/check_layers.py --root <tag-source>
+
+PASS: layer boundaries hold for 6 source files.
+Checked 32 imports under app.model and app.controller.
+Model has no controller/view/Flet imports; controller has no view/Flet imports.

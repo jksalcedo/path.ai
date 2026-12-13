@@ -1,0 +1,15 @@
+Source: annotated tag v1.0.1 (db01300e044d4a84891d0e11cb56b0783463f6c8)
+Environment: Windows, Python 3.12.7
+Command: python -m coverage report -m
+
+Name                                  Stmts   Miss Branch BrPart  Cover   Missing
+---------------------------------------------------------------------------------
+app\controller\pathai_controller.py     153     43     34      5    70%   31-33, 46, 55-69, 83, 86, 173, 177, 179, 186, 207-208, 216-219, 238-252, 261-265, 269-270, 274-275, 289-290, 300-304
+app\model\dataset_repository.py          86     11     22      5    80%   31, 68-70, 82-83, 110-114, 150, 173, 188->186
+app\model\entities.py                   102      0      2      0   100%
+app\model\matching_engine.py             75      6     22      3    89%   77, 102-104, 115-116
+app\model\storage_repository.py         324     40     86     21    84%   26-37, 121, 129, 209, 243, 289, 300, 309, 330, 364, 398-399, 401-402, 404-405, 408, 422, 445, 474, 553-554, 592->598, 599->605, 635, 659-677, 720->718, 755
+app\utils\__init__.py                     0      0      0      0   100%
+app\utils\validators.py                  18      0      8      0   100%
+---------------------------------------------------------------------------------
+TOTAL                                   758    100    174     34    83%

@@ -1,0 +1,10 @@
+Source: annotated tag v1.0.1 (db01300e044d4a84891d0e11cb56b0783463f6c8)
+Environment: Windows, Python 3.12.7
+Matrix: docs/requirements/traceability-matrix.md in this working tree
+Checker: tools/trace_check.py from this working tree
+Command: python tools/trace_check.py --root <tag-source> --matrix <working-tree-matrix>
+
+PASS: validated 12 requirement rows and 48 cited paths.
+Matrix: docs\requirements\traceability-matrix.md
+Source root: path-ai-v1.0.1-evidence
+This checks matrix structure and path existence, not requirement behavior or test coverage.

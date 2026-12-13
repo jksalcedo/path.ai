@@ -74,4 +74,4 @@ Student profile fields (including strand, grade band, and gender) are deliberate
 - **Testability:** matching and repository logic are separated from the UI; automated tests cover application/model/storage behavior.
 - **Release limitation:** Windows one-file packaging and clean-machine execution are separate release checks and must not be inferred from source tests.
 
-The CS 3110 diagrams, decisions, requirements mapping, and evidence are collected under [`docs/cs3110/`](docs/cs3110/).
+The CS 3110 materials are organized by document type under [`docs/`](docs/README.md), with generated run outputs in [`docs/evidence/`](docs/evidence/README.md).

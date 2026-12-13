@@ -213,7 +213,7 @@ flet pack main.py --name PathAI --product-name "Path.AI" `
   --add-data "app/data:app/data" --distpath dist --yes
 ```
 
-Verify any packaged build on a machine without Python before distributing it. Packaging and clean-machine status are tracked in [the CS 3110 evidence report](docs/cs3110/test-evidence.md).
+Verify any packaged build on a machine without Python before distributing it. Packaging and clean-machine status are tracked in [the CS 3110 evidence report](docs/testing/test-evidence.md).
 
 ## Architecture
 
@@ -260,12 +260,13 @@ The controller is an in-process boundary, not an HTTP service. Views do not read
 | `app/data/` | Read-only bundled JSON: colleges, degrees, HEIs, programs, offerings, skills, and exported decision-tree rules. |
 | `app/utils/` | Framework-agnostic input validation and error-formatting helpers. |
 | `tests/` | pytest suite for the controller, model, matching, SQLite repository, workflow/undo, and validation. |
+| `tools/` | Static layer-boundary and requirements traceability-reference checks. |
 | `training/` | Offline scripts/data used to generate and evaluate the exported decision-tree rules; not part of the runtime app. |
-| `docs/` | Course evidence, UML, traceability, dependency-license review, and screenshots. |
+| `docs/` | Purpose-based architecture, design, evidence, project, requirements, screenshots, and testing subfolders; plus dependency-license review. |
 | `.github/workflows/` | CI quality checks and the tag-driven Windows/Android release workflow. |
 | `requirements*.txt`, `pyproject.toml` | Pinned runtime, development, and packaging dependencies; Ruff, coverage, and Flet metadata. |
 
-For more detail, see [the architecture guide](ARCHITECTURE.md), [the architecture decisions](docs/cs3110/architecture-decisions.md), and [the UML suite](docs/cs3110/uml.md).
+For more detail, see [the architecture guide](ARCHITECTURE.md), [the architecture decisions](docs/architecture/architecture-decisions.md), and [the UML suite](docs/design/uml.md).
 
 ## Data and privacy
 
@@ -385,11 +386,13 @@ The app's recommendations come from bundled deterministic rules and weights, not
 
 ## Project documentation
 
-- [CS 3110 manuscript draft](docs/cs3110/manuscript.md)
-- [Requirements traceability matrix](docs/cs3110/traceability-matrix.md)
-- [UML suite](docs/cs3110/uml.md)
-- [Test and evidence report](docs/cs3110/test-evidence.md)
-- [Architecture decisions](docs/cs3110/architecture-decisions.md)
+- [Documentation index](docs/README.md)
+- [CS 3110 manuscript draft](docs/project/manuscript.md)
+- [Requirements traceability matrix](docs/requirements/traceability-matrix.md)
+- [UML suite](docs/design/uml.md)
+- [Test and evidence report](docs/testing/test-evidence.md)
+- [Generated evidence outputs](docs/evidence/README.md)
+- [Architecture decisions](docs/architecture/architecture-decisions.md)
 - [Dependency license review](docs/dependency-licenses.md)
 - [Architecture guide](ARCHITECTURE.md)
 - [Changelog](CHANGELOG.md)

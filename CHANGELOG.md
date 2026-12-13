@@ -2,6 +2,17 @@
 
 This project follows a human-maintained changelog. Entries describe repository changes and do not imply that a public release was published.
 
+## [Unreleased]
+
+### Added
+
+- Structured project documentation by purpose under `docs/`, including generated evidence outputs.
+- Layer-boundary and traceability-reference checks under `tools/`, also run in CI.
+
+### Changed
+
+- Captured pytest and branch-coverage results from annotated tag `v1.0.1` and reorganized the CS 3110 documentation links.
+
 ## [1.0.1] - 2026-12-09
 
 ### Fixed
@@ -30,4 +41,4 @@ This project follows a human-maintained changelog. Entries describe repository c
 
 - Pre-release builds `v1.0.0-beta.1` and `v1.0.0-beta.2` were published on 7 December 2026 with Windows and Android artifacts.
 - No stable `v1.0.0` release has been published.
-- Standalone package and clean-machine verification status is recorded in `docs/cs3110/test-evidence.md`.
+- Standalone package and clean-machine verification status is recorded in `docs/testing/test-evidence.md`.

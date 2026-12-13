@@ -15,7 +15,7 @@
 | NFR-02 | Use maintainable separation between UI, controller, matching, data, and persistence. | `main.py`, `app/controller/`, `app/model/`, `app/view/` | Ruff and automated tests | Implemented; architectural quality is not an independent review. |
 | NFR-03 | Preserve usable layout on mobile-width and desktop-width screens. | `main.py` responsive shell and `app/view/` | `docs/screenshots/mobile.png`, `docs/screenshots/desktop.png` | Rendered at 390 px and 1280 px; broader device/accessibility tests remain. |
 | NFR-04 | Enforce baseline automated quality checks on each push and pull request. | `.github/workflows/ci.yml`, `pyproject.toml` | Local Ruff and pytest/coverage run | Workflow configured; GitHub-hosted CI run evidence is pending. |
-| NFR-05 | Provide a standalone Windows distribution that works on a clean machine. | Packaging command documented in `README.md` | See [test-evidence.md](test-evidence.md) | Pending until packaging and clean-machine execution evidence are recorded. |
+| NFR-05 | Provide a standalone Windows distribution that works on a clean machine. | Packaging command documented in `README.md` | See [test-evidence.md](../testing/test-evidence.md) | Pending until packaging and clean-machine execution evidence are recorded. |
 
 ## Traceability gaps
 
