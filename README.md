@@ -4,7 +4,8 @@
 
 ## Demo video
 
-> **Demo video:** _TODO — add the unlisted YouTube link to the 10–15 minute demo and code walkthrough here
+- **CCCS 106:** [Unlisted YouTube walkthrough](https://youtu.be/orP6S5HfflA)
+- **CS 3110:** [Unlisted YouTube walkthrough](https://youtu.be/OQTvEwvfNWc)
 
 ## Project at a glance
 
@@ -373,7 +374,6 @@ The app's recommendations come from bundled deterministic rules and weights, not
 
 ## Known limitations
 
-- The demo video link is not yet recorded in this repository; the required unlisted YouTube URL still needs to be added.
 - Recommendation weights, trait prompts, and cluster rules are prototype heuristics. They have not been calibrated or validated by counselors, HEIs, or subject-matter experts.
 - Bundled program, HEI, campus, tuition, and scholarship data may be incomplete or stale; provenance and accuracy require local expert review.
 - There is no account, cloud sync, or backup. Data is local to one device and is lost if the device is lost or local data is cleared.
