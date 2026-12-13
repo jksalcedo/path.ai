@@ -4,13 +4,17 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "path-ai"
-version = "1.0.0"
+version = "1.0.1"
 description = "Offline-first college program and HEI recommender for Camarines Sur"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "GPL-3.0-only"
 dependencies = [
-    "flet[all]==0.86.5",
+    # Keep this list mobile-safe: `flet build` installs these dependencies (not
+    # requirements.txt) into the app bundle for Android/iOS, where desktop-only
+    # extras such as flet-cli (which needs `watchdog`) have no compatible wheels.
+    # Host tooling extras stay in requirements.txt.
+    "flet==0.86.5",
     "httpx==0.28.1",
     "fastapi==0.115.12",
     "starlette==0.46.2",
@@ -54,6 +58,14 @@ org = "com.gitling.pathai"
 product = "Path.AI"
 company = "Git-Ling"
 build_number = 1
+
+# Flet 0.86.5's build template pins `jni: 1.0.0`, but current Flutter plugins
+# (jni_flutter, shared_preferences_android) generate bindings that require
+# jni >= 1.2.0, so native builds fail the compile-time JniVersionCheck. Flet
+# removed this pin upstream in 1.0.4 (flet-dev/flet#6920); override it here
+# until the app is upgraded to a Flet version whose template no longer pins it.
+[tool.flet.flutter.pubspec.dependency_overrides]
+jni = "1.2.1"
 
 [tool.setuptools]
 py-modules = ["main"]
