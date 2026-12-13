@@ -4,7 +4,8 @@
 
 ## Demo video
 
-> **Demo video:** [Unlisted YouTube walkthrough](https://youtu.be/OQTvEwvfNWc)
+- **CCCS 106:** [Unlisted YouTube walkthrough](https://youtu.be/orP6S5HfflA)
+- **CS 3110:** [Unlisted YouTube walkthrough](https://youtu.be/OQTvEwvfNWc)
 
 ## Project at a glance
 
