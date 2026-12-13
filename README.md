@@ -14,7 +14,7 @@
 | Courses | CCCS 106 — Application Development and Emerging Technologies; CS 3110 — Software Engineering 1 |
 | Members | Kurt Rainier B. Aquino, Chris Jericho Francisco, Jaressen Kyle Salcedo |
 | Latest published pre-release | [`v1.0.0-beta.2`](https://github.com/jksalcedo/path.ai/releases/tag/v1.0.0-beta.2) (7 December 2026) |
-| Application version | `1.0.1` |
+| Repository / package version (unreleased) | `1.0.1` |
 | License | GNU GPL version 3.0 only (`GPL-3.0-only`) |
 
 Path.AI helps senior high school students explore degree programs and higher education institutions (HEIs) that may suit their interests, self-reported strengths, and preferences. It combines a three-stage intake, a local recommendation engine, and a saved-plan workflow. The app is a decision-support prototype, not a validated career assessment and not a substitute for guidance from students, families, counselors, or HEIs.
@@ -38,7 +38,7 @@ The screenshots show the welcome screen at desktop and phone widths. They contai
 
 ## Download and install
 
-The latest published build is the **pre-release** [`v1.0.0-beta.2`](https://github.com/jksalcedo/path.ai/releases/tag/v1.0.0-beta.2). A stable `v1.0.0` release has not been published.
+The latest published artifacts are the **pre-release** [`v1.0.0-beta.2`](https://github.com/jksalcedo/path.ai/releases/tag/v1.0.0-beta.2). The repository/package version is `1.0.1`, but it is not a published release; the only published builds are `v1.0.0-beta.1` and `v1.0.0-beta.2`. No stable release has been published.
 
 | Asset | Platform | Size | SHA-256 |
 |---|---|---:|---|
@@ -183,7 +183,7 @@ flet build windows `
 
 - **Target platform:** Windows x64 (built on the `windows-latest` GitHub Actions runner).
 - **Output:** a packaged application folder under `build/windows`; the release workflow zips its contents into `Path.AI-Windows-v<version>.zip`.
-- **Local reproduction:** set `RELEASE_BUILD_VERSION` and `GITHUB_RUN_NUMBER` (for example, `1.0.0` and `1`) before running the command.
+- **Local reproduction:** set `RELEASE_BUILD_VERSION` and `GITHUB_RUN_NUMBER` (for example, `1.0.1` and `1`) before running the command. This creates a local build only; it does not publish a release or create a tag.
 
 The corresponding Android command is:
 
@@ -209,7 +209,7 @@ For a local one-file Windows executable, the alternative PyInstaller-based comma
 ```powershell
 python -m pip install -r requirements-pack.txt
 flet pack main.py --name PathAI --product-name "Path.AI" `
-  --product-version 1.0.0 --company-name "Git-Ling" `
+  --product-version 1.0.1 --company-name "Git-Ling" `
   --add-data "app/data:app/data" --distpath dist --yes
 ```
 
@@ -382,7 +382,7 @@ The app's recommendations come from bundled deterministic rules and weights, not
 - Self-report bias and incomplete student information can make recommendations misleading; results are exploration prompts, not predictions or high-stakes advice.
 - Reference-data updates require a new app build; there is no live data feed.
 - The screenshots show only the welcome screen, not a completed intake or saved-plan workflow.
-- Application metadata says `1.0.0`, but only pre-release `v1.0.0-beta.1` and `v1.0.0-beta.2` builds have been published.
+- Repository/package metadata is `1.0.1`, while the only published builds remain the pre-releases `v1.0.0-beta.1` and `v1.0.0-beta.2`; no stable release has been published.
 
 ## Project documentation
 
