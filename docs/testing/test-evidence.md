@@ -1,8 +1,14 @@
 # Test and Release Evidence
 
-**Evidence snapshot:** Local worktree on branch `Issue#12`; Windows; Python 3.12.7. This is not a GitHub Actions run and not a public release record.
+**Earlier evidence snapshot:** Local Windows development environment; Python 3.12.7. The historical package and UI checks below are not GitHub Actions results or public-release verification.
+
+The reproducible test and static-check outputs generated from annotated tag `v1.0.1` are stored in [`../evidence/`](../evidence/README.md). Those files identify the source commit and distinguish checks run against the tagged source from checks of this documentation branch.
+
+On 2026-12-13, the `v1.0.1` source archive was tested on Windows with Python 3.12.7. That run passed all 58 tests and reported 83% total branch coverage (rounded by Coverage.py). See the captured outputs below for exact commands and results.
 
 ## Automated verification
+
+See [`pytest.txt`](../evidence/pytest.txt), [`coverage.txt`](../evidence/coverage.txt), [`check_layers.txt`](../evidence/check_layers.txt), and [`trace_check.txt`](../evidence/trace_check.txt) for captured tagged-source output.
 
 | Check | Command / environment | Observed result |
 |---|---|---|

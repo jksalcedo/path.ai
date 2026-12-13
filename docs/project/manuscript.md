@@ -50,7 +50,7 @@ No interview transcripts, signed data confirmations, or UAT records were found a
 
 ## 4. Requirements summary
 
-Requirements are identified in the [traceability matrix](traceability-matrix.md). The principal functional requirements are guided intake, multi-trait and skill-based scoring, ranked results, local persistence, saved-plan workflow management, undo, and clearing local data. Key quality requirements are offline operation, privacy by construction, maintainable separation of concerns, and responsive presentation.
+Requirements are identified in the [traceability matrix](../requirements/traceability-matrix.md). The principal functional requirements are guided intake, multi-trait and skill-based scoring, ranked results, local persistence, saved-plan workflow management, undo, and clearing local data. Key quality requirements are offline operation, privacy by construction, maintainable separation of concerns, and responsive presentation.
 
 ## 5. Architecture and design
 
@@ -58,7 +58,7 @@ The application is an in-process layered system. Flet views call `PathAIControll
 
 The engine first selects academic clusters using a JSON decision-tree representation, falling back to a weighted-rule implementation if decision-tree rules are unavailable or invalid. It then ranks degrees in selected clusters using trait or skill fit and soft preference adjustments. Profile fields such as strand, grade band, and gender are not passed into the scoring call.
 
-See the [architecture guide](../../ARCHITECTURE.md), [architecture decisions](architecture-decisions.md), and [UML suite](uml.md).
+See the [architecture guide](../../ARCHITECTURE.md), [architecture decisions](../architecture/architecture-decisions.md), and [UML suite](../design/uml.md).
 
 ## 6. Implementation
 
@@ -70,7 +70,7 @@ The saved-plan workflow supports Draft, Completed, Reviewed, and Archived states
 
 On the current Windows development environment (Python 3.12.7), the automated suite reported 58 passing tests and 83.24% application branch coverage. Ruff reported no violations. The local Flet web app responded with HTTP 200 and rendered at 1280 px and 390 px widths; screenshots are in `docs/screenshots/`.
 
-These are engineering checks, not user-acceptance results. The [test-evidence report](test-evidence.md) lists environment details, observed outputs, and the remaining packaging/release checks. No independent clean-machine execution or signed expert/UAT validation is claimed unless later recorded there.
+These are engineering checks, not user-acceptance results. The [test-evidence report](../testing/test-evidence.md) lists environment details, observed outputs, and the remaining packaging/release checks. No independent clean-machine execution or signed expert/UAT validation is claimed unless later recorded there.
 
 ## 8. Privacy, safety, and ethical considerations
 
@@ -86,6 +86,6 @@ The repository demonstrates a local recommender prototype with a separated appli
 
 - Project source and bundled datasets: repository `app/`.
 - Automated tests: repository `tests/`.
-- Architecture and design diagrams: [ARCHITECTURE.md](../../ARCHITECTURE.md), [architecture decisions](architecture-decisions.md), [UML suite](uml.md).
-- Test and release evidence: [test-evidence.md](test-evidence.md).
+- Architecture and design diagrams: [ARCHITECTURE.md](../../ARCHITECTURE.md), [architecture decisions](../architecture/architecture-decisions.md), [UML suite](../design/uml.md).
+- Test and release evidence: [test-evidence.md](../testing/test-evidence.md).
 - Course instructions: supplied by the team outside this repository; they must be cited in the final submission using the course's required format.
