@@ -12,6 +12,7 @@ This project follows a human-maintained changelog. Entries describe repository c
 ### Changed
 
 - Captured pytest and branch-coverage results from annotated tag `v1.0.1` and reorganized the CS 3110 documentation links.
+- Clarified that repository/package version `1.0.1` is unreleased and corrected local build examples to match it.
 
 ## [1.0.1] - 2026-12-09
 
